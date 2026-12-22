@@ -325,24 +325,36 @@
     </section>
 
     <!-- BROWSE & SEARCH -->
-    <section id="tab-browse" class="tab-panel fade-in hidden space-y-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 flex flex-col lg:flex-row gap-3">
-        <div class="relative flex-1">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
-          <input type="text" id="search-input" placeholder="Search by ID, name, category, location, returned-to, or keyword..." class="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition" />
+    <section id="tab-browse" class="tab-panel fade-in hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-amber-600">Campus Marketplace</p>
+          <h2 class="text-2xl font-extrabold text-[#0b1f3a] mt-1">Browse Items</h2>
+          <p class="text-sm text-slate-500 mt-1">Find lost belongings or help someone recover their item.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <select id="filter-source" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none">
+          <button onclick="switchTab('report-lost')" class="px-3.5 py-2 rounded-xl bg-[#0b1f3a] text-white text-xs font-semibold hover:bg-[#173866] transition">+ Report Lost</button>
+          <button onclick="switchTab('report-found')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">+ Report Found</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+          <input type="text" id="search-input" placeholder="Search items, ID, category, location or keywords..." class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-3 text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <select id="filter-source" class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
             <option value="main">Main Items Only</option>
             <option value="all">All (Main + Sample)</option>
             <option value="sample">Sample Only</option>
           </select>
-          <select id="filter-type" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none">
+          <select id="filter-type" class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
             <option value="all">All Types</option>
             <option value="lost">Lost Only</option>
             <option value="found">Found Only</option>
           </select>
-          <select id="filter-status" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none">
+          <select id="filter-status" class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
             <option value="all">All Statuses</option>
             <option value="Pending">Pending</option>
             <option value="Available">Available</option>
@@ -351,41 +363,14 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50/80 text-slate-500 text-[11px] font-semibold uppercase tracking-wider">
-              <tr>
-                <th class="px-5 py-3">Type</th>
-                <th class="px-4 py-3">Source</th>
-                <th class="px-4 py-3">ID</th>
-                <th class="px-4 py-3">Item</th>
-                <th class="px-4 py-3">Category</th>
-                <th class="px-4 py-3">Location &amp; Drop-off</th>
-                <th class="px-4 py-3">Status</th>
-                <th class="px-5 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="browse-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- POSSIBLE MATCHES -->
-    <section id="tab-matches" class="tab-panel fade-in hidden space-y-4">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold text-[#0b1f3a]">Rule-Based Match Finder</h2>
-          <p class="text-xs text-slate-500 mt-1">Scores lost &amp; found pairs by category (+35), location (+25), shared keywords (up to +40), and date proximity (up to +10).</p>
+          <h3 class="text-sm font-bold text-[#0b1f3a]">Item Listings</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Select an item to view its full details.</p>
         </div>
-        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start">
-          <button onclick="setDataScope('main')" class="scope-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition" data-scope="main">Main Only</button>
-          <button onclick="setDataScope('all')" class="scope-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition" data-scope="all">All</button>
-          <button onclick="setDataScope('sample')" class="scope-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition" data-scope="sample">Sample Only</button>
-        </div>
+        <span id="browse-results-count" class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">0 items</span>
       </div>
-      <div id="matches-container" class="space-y-4"></div>
+      <div id="browse-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
     </section>
 
     <!-- ADMIN: USERS & ITEMS -->
@@ -1277,25 +1262,59 @@
         items = items.filter(i => [i.id, i.name, i.category, i.location, i.returned_to || '', i.description, i.status, i.srn || '', i.student_name || ''].some(v => String(v).toLowerCase().includes(q)));
       }
 
-      document.getElementById('browse-tbody').innerHTML = items.map(item => `
-        <tr onclick="openDetailsModal('${item.id}')" class="hover:bg-slate-50/90 cursor-pointer transition">
-          <td class="px-5 py-3.5">${typePill(item.type)}</td>
-          <td class="px-4 py-3.5">${sourcePill(item.is_sample)}</td>
-          <td class="px-4 py-3.5 font-mono text-xs text-slate-500">${item.id}</td>
-          <td class="px-4 py-3.5 font-semibold text-[#0b1f3a]">${item.name}</td>
-          <td class="px-4 py-3.5 text-slate-600 text-xs">${item.category}</td>
-          <td class="px-4 py-3.5">
-            <div class="text-slate-700">${item.location}</div>
-            ${item.type === 'found' && item.returned_to ? `<div class="text-[11px] text-emerald-700 font-medium mt-0.5">Returned to: ${item.returned_to}</div>` : ''}
-          </td>
-          <td class="px-4 py-3.5">${statusBadge(item.status)}</td>
-          <td class="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
-            <button onclick="event.stopPropagation(); openDetailsModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Details</button>
-            ${adminItemActions(item)}
-            ${item.status !== 'Claimed' && !item.is_sample ? `<button onclick="event.stopPropagation(); openClaimModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Claim</button>` : ''}
-          </td>
-        </tr>
-      `).join('') || emptyRow(8, 'No matching items found.');
+      const count = document.getElementById('browse-results-count');
+      if (count) count.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+
+      document.getElementById('browse-cards').innerHTML = items.map(item => `
+        <article onclick="openDetailsModal('${item.id}')" class="group bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer overflow-hidden">
+          <div class="h-1.5 ${item.type === 'lost' ? 'bg-amber-400' : 'bg-emerald-500'}"></div>
+          <div class="p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                  ${typePill(item.type)}
+                  ${sourcePill(item.is_sample)}
+                </div>
+                <h3 class="text-base font-bold text-[#0b1f3a] leading-snug break-words group-hover:text-blue-700 transition">${item.name}</h3>
+                <p class="text-[11px] font-mono text-slate-400 mt-1">${item.id}</p>
+              </div>
+              <div class="w-10 h-10 shrink-0 rounded-xl ${item.type === 'lost' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'} flex items-center justify-center">
+                ${item.type === 'lost'
+                  ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path stroke-linecap="round" d="m16 16 5 5"/></svg>'
+                  : '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"/></svg>'}
+              </div>
+            </div>
+
+            <div class="mt-4 space-y-2.5">
+              <div class="flex items-center gap-2 text-xs text-slate-600">
+                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-4.5 7-11a7 7 0 10-14 0c0 6.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+                <span class="truncate">${item.location || 'Location not specified'}</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-slate-600">
+                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M7 3v4m10-4v4M5 11h14v9H5z"/></svg>
+                <span>${item.category || 'Uncategorized'}</span>
+              </div>
+              ${item.type === 'found' && item.returned_to ? `<div class="text-[11px] text-emerald-700 font-medium bg-emerald-50 rounded-lg px-2.5 py-2">Drop-off: ${item.returned_to}</div>` : ''}
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              ${statusBadge(item.status)}
+              <span class="text-[11px] font-semibold text-blue-600 group-hover:text-blue-800">View details →</span>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-1.5" onclick="event.stopPropagation()">
+              <button onclick="openDetailsModal('${item.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Details</button>
+              ${adminItemActions(item)}
+              ${item.status !== 'Claimed' && !item.is_sample ? `<button onclick="openClaimModal('${item.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Claim</button>` : ''}
+            </div>
+          </div>
+        </article>
+      `).join('') || `<div class="md:col-span-2 xl:col-span-3 bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path stroke-linecap="round" d="m16 16 5 5"/></svg>
+        </div>
+        <p class="text-sm font-semibold text-slate-700">No matching items found</p>
+        <p class="text-xs text-slate-500 mt-1">Try changing your search or filters.</p>
+      </div>`;
     }
 
     function renderAdminUsers() {
