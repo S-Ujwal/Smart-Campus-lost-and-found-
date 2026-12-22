@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Campus Lost & Found | PES University</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pes: {
+              navy: '#0f2744',
+              blue: '#2563eb',
+              amber: '#f59e0b',
+              light: '#f1f5f9',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header / Navbar -->
+  <header class="bg-[#0f2744] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-[#f59e0b] text-[#0f2744] font-bold flex items-center justify-center text-lg shadow">
+          LF
+        </div>
+        <div>
+          <h1 class="text-lg font-bold leading-tight tracking-tight">Smart Campus Lost & Found</h1>
+          <p class="text-xs text-slate-300">PES University &bull; UE26CS151A Portal</p>
+        </div>
+      </div>
+      <nav class="flex flex-wrap gap-1.5" id="nav-tabs">
+        <button data-tab="dashboard" class="tab-btn px-3 py-1.5 rounded-md text-sm font-medium bg-[#2563eb] text-white">Dashboard</button>
+        <button data-tab="report-lost" class="tab-btn px-3 py-1.5 rounded-md text-sm font-medium text-slate-200 hover:bg-white/10">Report Lost</button>
+        <button data-tab="report-found" class="tab-btn px-3 py-1.5 rounded-md text-sm font-medium text-slate-200 hover:bg-white/10">Report Found</button>
+        <button data-tab="browse" class="tab-btn px-3 py-1.5 rounded-md text-sm font-medium text-slate-200 hover:bg-white/10">Browse & Search</button>
+        <button data-tab="matches" class="tab-btn px-3 py-1.5 rounded-md text-sm font-medium text-slate-200 hover:bg-white/10">Possible Matches</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full">
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#0f2744] text-white px-4 py-3 rounded-lg shadow-lg text-sm font-medium border-l-4 border-[#f59e0b]"></div>
+
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Lost</p>
+          <p id="stat-lost" class="text-2xl font-bold text-[#0f2744] mt-1">0</p>
+          <p id="stat-lost-sub" class="text-xs text-slate-500 mt-1">0 pending</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Found</p>
+          <p id="stat-found" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+          <p id="stat-found-sub" class="text-xs text-slate-500 mt-1">0 available</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Claimed Items</p>
+          <p id="stat-claimed" class="text-2xl font-bold text-[#2563eb] mt-1">0</p>
+          <p class="text-xs text-slate-500 mt-1">Returned to owners</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Possible Matches</p>
+          <p id="stat-matches" class="text-2xl font-bold text-[#f59e0b] mt-1">0</p>
+          <p class="text-xs text-slate-500 mt-1">Score &ge; 35%</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-[#0f2744]">Recent Campus Activity</h2>
+            <p class="text-xs text-slate-500">Click any row to view full item details or claim it.</p>
+          </div>
+          <button onclick="switchTab('browse')" class="text-xs font-semibold text-[#2563eb] hover:underline">View All &rarr;</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3">Type</th>
+                <th class="px-4 py-3">ID</th>
+                <th class="px-4 py-3">Item Name</th>
+                <th class="px-4 py-3">Location</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="recent-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORT LOST -->
+    <section id="tab-report-lost" class="tab-panel hidden">
+      <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-xl font-bold text-[#0f2744]">Report a Lost Item</h2>
+        <p class="text-sm text-slate-500 mt-1">Submit details so students and security can help locate your item.</p>
+        <form id="form-lost" class="mt-5 space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Student Name *</label>
+              <input type="text" id="lost-student" required placeholder="e.g., Rahul Sharma" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">SRN *</label>
+              <input type="text" id="lost-srn" required placeholder="PES2UG26CS001" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-[#2563eb] outline-none" />
+              <p id="lost-srn-err" class="text-xs text-red-600 mt-1 hidden">Expected format like PES2UG26CS001</p>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Item Name *</label>
+              <input type="text" id="lost-name" required placeholder="e.g., Blue Water Bottle" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Category *</label>
+              <select id="lost-category" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none">
+                <option value="Electronics">Electronics</option>
+                <option value="Books">Books</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Personal Belongings">Personal Belongings</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Last Seen Location *</label>
+              <input type="text" id="lost-location" required placeholder="e.g., Library" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Date Lost *</label>
+              <input type="date" id="lost-date" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Description *</label>
+            <textarea id="lost-desc" rows="3" required placeholder="Brand, color, stickers, or identifying marks..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none"></textarea>
+          </div>
+          <button type="submit" class="w-full bg-[#0f2744] hover:bg-[#1b3a63] text-white font-semibold py-2.5 rounded-lg text-sm transition">Submit Lost Report</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- REPORT FOUND -->
+    <section id="tab-report-found" class="tab-panel hidden">
+      <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-xl font-bold text-[#0f2744]">Report a Found Item</h2>
+        <p class="text-sm text-slate-500 mt-1">Log an item you found and record where you returned or dropped it off.</p>
+        <form id="form-found" class="mt-5 space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Finder Name *</label>
+              <input type="text" id="found-student" required placeholder="e.g., Ananya Rao" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">SRN *</label>
+              <input type="text" id="found-srn" required placeholder="PES2UG26CS015" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-[#2563eb] outline-none" />
+              <p id="found-srn-err" class="text-xs text-red-600 mt-1 hidden">Expected format like PES2UG26CS001</p>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Item Name *</label>
+              <input type="text" id="found-name" required placeholder="e.g., Blue Bottle" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Category *</label>
+              <select id="found-category" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none">
+                <option value="Electronics">Electronics</option>
+                <option value="Books">Books</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Personal Belongings">Personal Belongings</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Found Location *</label>
+              <input type="text" id="found-location" required placeholder="e.g., Library" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Date Found *</label>
+              <input type="date" id="found-date" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Returned To / Drop-off Location *</label>
+            <select id="found-returned-to" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none">
+              <option value="Security Desk - Main Gate">Security Desk - Main Gate</option>
+              <option value="Library Front Desk">Library Front Desk</option>
+              <option value="Admin Block / Lost & Found Office">Admin Block / Lost & Found Office</option>
+              <option value="Department Office">Department Office</option>
+              <option value="Keeping it with me / Contact Finder">Keeping it with me / Contact Finder</option>
+              <option value="Other">Other (specify below)</option>
+            </select>
+            <input type="text" id="found-returned-other" placeholder="Enter custom drop-off location..." class="hidden mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Description *</label>
+            <textarea id="found-desc" rows="3" required placeholder="Any identifying details..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none"></textarea>
+          </div>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">Submit Found Report</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- BROWSE & SEARCH -->
+    <section id="tab-browse" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row gap-3">
+        <input type="text" id="search-input" placeholder="Search by ID, name, category, location, returned-to, or keyword..." class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+        <select id="filter-type" class="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none">
+          <option value="all">All Types</option>
+          <option value="lost">Lost Only</option>
+          <option value="found">Found Only</option>
+        </select>
+        <select id="filter-status" class="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none">
+          <option value="all">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Available">Available</option>
+          <option value="Claimed">Claimed</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3">Type</th>
+                <th class="px-4 py-3">ID</th>
+                <th class="px-4 py-3">Item Name</th>
+                <th class="px-4 py-3">Category</th>
+                <th class="px-4 py-3">Location & Drop-off</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="browse-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- POSSIBLE MATCHES -->
+    <section id="tab-matches" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+        <h2 class="text-lg font-bold text-[#0f2744]">Rule-Based Match Finder</h2>
+        <p class="text-xs text-slate-500 mt-1">Scores lost &amp; found pairs based on category (+35), location (+25), shared keywords (up to +40), and date proximity (up to +10). Click any item card to inspect details.</p>
+      </div>
+      <div id="matches-container" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>Smart Campus Lost &amp; Found Portal &bull; PES University (UE26CS151A)</p>
+      <button onclick="resetSampleData()" class="text-slate-600 hover:text-red-600 font-medium underline">Reset Sample Data</button>
+    </div>
+  </footer>
+
+  <!-- ITEM DETAILS MODAL -->
+  <div id="details-modal" class="hidden fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="bg-[#0f2744] text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="modal-det-title" class="text-lg font-bold">Item Details</h3>
+          <p id="modal-det-sub" class="text-xs text-slate-300"></p>
+        </div>
+        <button onclick="closeModal('details-modal')" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div id="modal-det-body" class="p-5 space-y-3 text-sm"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeModal('details-modal')" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-200">Close</button>
+        <button id="modal-det-claim-btn" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[#2563eb] text-white hover:bg-blue-700">Claim Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLAIM MODAL -->
+  <div id="claim-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-md w-full overflow-hidden">
+      <div class="bg-[#0f2744] text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-lg font-bold">Claim Item</h3>
+        <button onclick="closeModal('claim-modal')" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="form-claim" class="p-5 space-y-3 text-sm">
+        <input type="hidden" id="claim-item-id" />
+        <p id="claim-item-summary" class="text-xs bg-slate-50 border border-slate-200 rounded-lg p-3 text-slate-700"></p>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Claimant Name *</label>
+          <input type="text" id="claim-name" required class="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:ring-2 focus:ring-[#2563eb]" />
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Claimant SRN *</label>
+          <input type="text" id="claim-srn" required placeholder="PES2UG26CS001" class="w-full rounded-lg border border-slate-300 px-3 py-2 uppercase outline-none focus:ring-2 focus:ring-[#2563eb]" />
+          <p id="claim-srn-err" class="text-xs text-red-600 mt-1 hidden">Expected format like PES2UG26CS001</p>
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Returned / Handed Over At</label>
+          <input type="text" id="claim-returned-to" placeholder="e.g., Library Front Desk" class="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:ring-2 focus:ring-[#2563eb]" />
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">Verification / Ownership Proof *</label>
+          <textarea id="claim-proof" rows="2" required placeholder="Describe a unique mark, wallpaper, contents, etc." class="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:ring-2 focus:ring-[#2563eb]"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('claim-modal')" class="px-4 py-2 rounded-lg text-slate-700 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700">Confirm Claim</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pes_campus_lost_found_v2';
+    const SRN_REGEX = /^PES\d+UG\d{2}[A-Z]{2,4}\d{3}$/i;
+    const STOP_WORDS = new Set(['a','an','the','with','and','or','for','of','in','on','to','item','college','logo','campus','black','blue','red','white']);
+
+    function getSeedData() {
+      return {
+        lost: [
+          {
+            id: 'L101',
+            type: 'lost',
+            student_name: 'Rahul',
+            srn: 'PES2UG26CS001',
+            name: 'Blue Water Bottle',
+            category: 'Personal Belongings',
+            location: 'Library',
+            date: '03-12-2026',
+            description: 'Blue bottle with PES logo sticker on the cap.',
+            status: 'Pending',
+            claim_details: null
+          },
+          {
+            id: 'L102',
+            type: 'lost',
+            student_name: 'Karthik',
+            srn: 'PES2UG26EC014',
+            name: 'Scientific Calc.',
+            category: 'Electronics',
+            location: 'Block A',
+            date: '04-12-2026',
+            description: 'Casio fx-991ES Plus with initials on the back.',
+            status: 'Pending',
+            claim_details: null
+          },
+          {
+            id: 'L103',
+            type: 'lost',
+            student_name: 'Sneha',
+            srn: 'PES2UG26CS042',
+            name: 'Notebook',
+            category: 'Books',
+            location: 'Seminar Hall',
+            date: '05-12-2026',
+            description: 'Classmate spiral notebook for Python notes.',
+            status: 'Pending',
+            claim_details: null
+          },
+          {
+            id: 'L104',
+            type: 'lost',
+            student_name: 'Arjun',
+            srn: 'PES2UG26ME008',
+            name: 'USB Drive',
+            category: 'Electronics',
+            location: 'Computer Lab',
+            date: '06-12-2026',
+            description: 'SanDisk 64GB red and black flash drive.',
+            status: 'Pending',
+            claim_details: null
+          }
+        ],
+        found: [
+          {
+            id: 'F101',
+            type: 'found',
+            student_name: 'Ananya',
+            srn: 'PES2UG26CS015',
+            name: 'Blue Bottle',
+            category: 'Personal Belongings',
+            location: 'Library',
+            returned_to: 'Library Front Desk',
+            date: '03-12-2026',
+            description: 'Blue bottle with college logo found near reading table.',
+            status: 'Available',
+            claim_details: null
+          }
+        ]
+      };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const seed = getSeedData();
+          saveData(seed);
+          return seed;
+        }
+        return JSON.parse(raw);
+      } catch {
+        return getSeedData();
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    let db = loadData();
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function formatDisplayDate(iso) {
+      if (!iso || !iso.includes('-')) return iso;
+      const parts = iso.split('-');
+      if (parts[0].length === 4) return `${parts[2]}-${parts[1]}-${parts[0]}`;
+      return iso;
+    }
+
+    function parseDMY(dmy) {
+      const [d, m, y] = (dmy || '').split('-').map(Number);
+      if (!d || !m || !y) return null;
+      return new Date(y, m - 1, d);
+    }
+
+    function tokenize(text) {
+      return new Set(
+        (text || '').toLowerCase().match(/[a-z0-9]+/g)?.filter(t => t.length > 1 && !STOP_WORDS.has(t)) || []
+      );
+    }
+
+    function computeMatchScore(lost, found) {
+      let score = 0;
+      const reasons = [];
+      if (lost.category.toLowerCase() === found.category.toLowerCase()) {
+        score += 35;
+        reasons.push('same category');
+      }
+      if (lost.location.trim().toLowerCase() === found.location.trim().toLowerCase()) {
+        score += 25;
+        reasons.push('same location');
+      }
+      const lt = tokenize(`${lost.name} ${lost.description}`);
+      const ft = tokenize(`${found.name} ${found.description}`);
+      const overlap = [...lt].filter(t => ft.has(t));
+      if (overlap.length) {
+        score += Math.min(40, overlap.length * 15);
+        reasons.push(`keywords: ${overlap.join(', ')}`);
+      }
+      const d1 = parseDMY(lost.date);
+      const d2 = parseDMY(found.date);
+      if (d1 && d2) {
+        const diff = Math.abs((d2 - d1) / (1000 * 60 * 60 * 24));
+        if (diff === 0) { score += 10; reasons.push('same date'); }
+        else if (diff <= 3) { score += 5; reasons.push(`within ${Math.round(diff)} days`); }
+      }
+      return { score: Math.min(100, score), reasons };
+    }
+
+    function nextId(list, prefix) {
+      const nums = list.map(i => parseInt(String(i.id).replace(/\D/g, ''), 10)).filter(n => !isNaN(n));
+      return `${prefix}${(nums.length ? Math.max(...nums) : 100) + 1}`;
+    }
+
+    function statusBadge(status) {
+      if (status === 'Claimed') return '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Claimed</span>';
+      if (status === 'Available') return '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Available</span>';
+      return '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pending</span>';
+    }
+
+    function findItemById(id) {
+      const t = String(id).toUpperCase();
+      return db.lost.find(i => i.id.toUpperCase() === t) || db.found.find(i => i.id.toUpperCase() === t) || null;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        if (b.dataset.tab === tab) {
+          b.className = 'tab-btn px-3 py-1.5 rounded-md text-sm font-medium bg-[#2563eb] text-white';
+        } else {
+          b.className = 'tab-btn px-3 py-1.5 rounded-md text-sm font-medium text-slate-200 hover:bg-white/10';
+        }
+      });
+      renderAll();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('found-returned-to').addEventListener('change', (e) => {
+      const other = document.getElementById('found-returned-other');
+      if (e.target.value === 'Other') {
+        other.classList.remove('hidden');
+        other.required = true;
+      } else {
+        other.classList.add('hidden');
+        other.required = false;
+      }
+    });
+
+    function openDetailsModal(id) {
+      const item = findItemById(id);
+      if (!item) return;
+      document.getElementById('modal-det-title').textContent = `${item.id} — ${item.name}`;
+      document.getElementById('modal-det-sub').textContent = `${item.type.toUpperCase()} REPORT • ${item.category}`;
+      const reporterLabel = item.type === 'lost' ? 'Reported By' : 'Found By';
+      let html = `
+        <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
+          <div><p class="text-xs text-slate-500">Status</p><div class="mt-0.5">${statusBadge(item.status)}</div></div>
+          <div><p class="text-xs text-slate-500">Date</p><p class="font-medium">${item.date}</p></div>
+          <div><p class="text-xs text-slate-500">Location</p><p class="font-medium">${item.location}</p></div>
+          <div><p class="text-xs text-slate-500">${reporterLabel}</p><p class="font-medium">${item.student_name} (${item.srn})</p></div>
+        </div>
+      `;
+      if (item.type === 'found' && item.returned_to) {
+        html += `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+            <p class="text-xs font-semibold text-emerald-800 uppercase">Returned To / Drop-off Location</p>
+            <p class="font-medium text-emerald-900 mt-0.5">${item.returned_to}</p>
+          </div>
+        `;
+      }
+      html += `<div><p class="text-xs text-slate-500 uppercase font-semibold">Description</p><p class="mt-1 text-slate-700">${item.description}</p></div>`;
+      if (item.claim_details) {
+        html += `
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 space-y-1">
+            <p class="text-xs font-semibold text-blue-800 uppercase">Claim Verification</p>
+            <p><strong>Claimed By:</strong> ${item.claim_details.claimer_name} (${item.claim_details.claimer_srn})</p>
+            <p><strong>Claimed On:</strong> ${item.claim_details.claimed_at}</p>
+            ${item.claim_details.returned_to ? `<p><strong>Returned / Handed Over At:</strong> ${item.claim_details.returned_to}</p>` : ''}
+            <p><strong>Proof:</strong> ${item.claim_details.proof}</p>
+          </div>
+        `;
+      }
+      document.getElementById('modal-det-body').innerHTML = html;
+      const claimBtn = document.getElementById('modal-det-claim-btn');
+      if (item.status === 'Claimed') {
+        claimBtn.classList.add('hidden');
+      } else {
+        claimBtn.classList.remove('hidden');
+        claimBtn.onclick = () => {
+          closeModal('details-modal');
+          openClaimModal(item.id);
+        };
+      }
+      document.getElementById('details-modal').classList.remove('hidden');
+    }
+
+    function openClaimModal(id) {
+      const item = findItemById(id);
+      if (!item || item.status === 'Claimed') return;
+      document.getElementById('claim-item-id').value = item.id;
+      document.getElementById('claim-item-summary').innerHTML = `Claiming <strong>${item.id} (${item.name})</strong> — ${item.category} at ${item.location}`;
+      document.getElementById('claim-name').value = '';
+      document.getElementById('claim-srn').value = '';
+      document.getElementById('claim-proof').value = '';
+      document.getElementById('claim-returned-to').value = item.returned_to || '';
+      document.getElementById('claim-srn-err').classList.add('hidden');
+      document.getElementById('claim-modal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    document.getElementById('form-lost').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const srn = document.getElementById('lost-srn').value.trim().toUpperCase();
+      if (!SRN_REGEX.test(srn)) {
+        document.getElementById('lost-srn-err').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('lost-srn-err').classList.add('hidden');
+      const item = {
+        id: nextId(db.lost, 'L'),
+        type: 'lost',
+        student_name: document.getElementById('lost-student').value.trim(),
+        srn,
+        name: document.getElementById('lost-name').value.trim(),
+        category: document.getElementById('lost-category').value,
+        location: document.getElementById('lost-location').value.trim(),
+        date: formatDisplayDate(document.getElementById('lost-date').value),
+        description: document.getElementById('lost-desc').value.trim(),
+        status: 'Pending',
+        claim_details: null
+      };
+      db.lost.unshift(item);
+      saveData(db);
+      e.target.reset();
+      showToast(`Lost item reported! ID: ${item.id}`);
+      switchTab('dashboard');
+    });
+
+    document.getElementById('form-found').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const srn = document.getElementById('found-srn').value.trim().toUpperCase();
+      if (!SRN_REGEX.test(srn)) {
+        document.getElementById('found-srn-err').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('found-srn-err').classList.add('hidden');
+      const retSelect = document.getElementById('found-returned-to').value;
+      const returned_to = retSelect === 'Other' ? document.getElementById('found-returned-other').value.trim() : retSelect;
+      const item = {
+        id: nextId(db.found, 'F'),
+        type: 'found',
+        student_name: document.getElementById('found-student').value.trim(),
+        srn,
+        name: document.getElementById('found-name').value.trim(),
+        category: document.getElementById('found-category').value,
+        location: document.getElementById('found-location').value.trim(),
+        returned_to,
+        date: formatDisplayDate(document.getElementById('found-date').value),
+        description: document.getElementById('found-desc').value.trim(),
+        status: 'Available',
+        claim_details: null
+      };
+      db.found.unshift(item);
+      saveData(db);
+      e.target.reset();
+      document.getElementById('found-returned-other').classList.add('hidden');
+      showToast(`Found item reported! ID: ${item.id}`);
+      switchTab('dashboard');
+    });
+
+    document.getElementById('form-claim').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('claim-item-id').value;
+      const claimer_srn = document.getElementById('claim-srn').value.trim().toUpperCase();
+      if (!SRN_REGEX.test(claimer_srn)) {
+        document.getElementById('claim-srn-err').classList.remove('hidden');
+        return;
+      }
+      const item = findItemById(id);
+      if (!item) return;
+      const claim_details = {
+        claimer_name: document.getElementById('claim-name').value.trim(),
+        claimer_srn,
+        returned_to: document.getElementById('claim-returned-to').value.trim(),
+        proof: document.getElementById('claim-proof').value.trim(),
+        claimed_at: new Date().toLocaleString()
+      };
+      item.status = 'Claimed';
+      item.claim_details = claim_details;
+
+      if (item.type === 'found') {
+        db.lost.forEach(lost => {
+          if (lost.srn.toUpperCase() === claimer_srn && lost.status === 'Pending' && lost.category === item.category) {
+            lost.status = 'Claimed';
+            lost.claim_details = { ...claim_details, matched_found_id: item.id };
+          }
+        });
+      }
+      saveData(db);
+      closeModal('claim-modal');
+      showToast(`${item.id} marked as Claimed!`);
+      renderAll();
+    });
+
+    function getMatchPairs() {
+      const pairs = [];
+      db.lost.forEach(lost => {
+        db.found.forEach(found => {
+          const { score, reasons } = computeMatchScore(lost, found);
+          if (score >= 35) pairs.push({ score, lost, found, reasons });
+        });
+      });
+      return pairs.sort((a, b) => b.score - a.score);
+    }
+
+    function renderAll() {
+      const pendingLost = db.lost.filter(i => i.status === 'Pending').length;
+      const availableFound = db.found.filter(i => i.status === 'Available').length;
+      const claimedCount = [...db.lost, ...db.found].filter(i => i.status === 'Claimed').length;
+      const pairs = getMatchPairs();
+
+      document.getElementById('stat-lost').textContent = db.lost.length;
+      document.getElementById('stat-lost-sub').textContent = `${pendingLost} pending`;
+      document.getElementById('stat-found').textContent = db.found.length;
+      document.getElementById('stat-found-sub').textContent = `${availableFound} available`;
+      document.getElementById('stat-claimed').textContent = claimedCount;
+      document.getElementById('stat-matches').textContent = pairs.length;
+
+      const combined = [...db.lost, ...db.found];
+      const recentTbody = document.getElementById('recent-tbody');
+      recentTbody.innerHTML = combined.slice(0, 8).map(item => `
+        <tr onclick="openDetailsModal('${item.id}')" class="hover:bg-slate-50 cursor-pointer transition">
+          <td class="px-4 py-3 font-semibold text-xs ${item.type === 'lost' ? 'text-amber-700' : 'text-emerald-700'}">${item.type.toUpperCase()}</td>
+          <td class="px-4 py-3 font-mono text-xs">${item.id}</td>
+          <td class="px-4 py-3 font-medium text-[#0f2744]">${item.name}</td>
+          <td class="px-4 py-3 text-slate-600">${item.location}</td>
+          <td class="px-4 py-3">${statusBadge(item.status)}</td>
+          <td class="px-4 py-3 text-right space-x-1">
+            <button onclick="event.stopPropagation(); openDetailsModal('${item.id}')" class="px-2.5 py-1 rounded text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">Details</button>
+            ${item.status !== 'Claimed' ? `<button onclick="event.stopPropagation(); openClaimModal('${item.id}')" class="px-2.5 py-1 rounded text-xs font-medium bg-[#2563eb] hover:bg-blue-700 text-white">Claim</button>` : ''}
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No records yet.</td></tr>';
+
+      renderBrowse();
+
+      const matchContainer = document.getElementById('matches-container');
+      matchContainer.innerHTML = pairs.map(p => `
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">${p.score}% Match</span>
+            <span class="text-xs text-slate-500">${p.reasons.join(' • ')}</span>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div onclick="openDetailsModal('${p.lost.id}')" class="p-3 rounded-lg border border-amber-200 bg-amber-50/50 hover:bg-amber-50 cursor-pointer transition">
+              <p class="text-xs font-semibold text-amber-700">LOST • ${p.lost.id}</p>
+              <p class="font-bold text-[#0f2744] mt-0.5">${p.lost.name}</p>
+              <p class="text-xs text-slate-600 mt-1">${p.lost.location} &bull; ${p.lost.date}</p>
+            </div>
+            <div onclick="openDetailsModal('${p.found.id}')" class="p-3 rounded-lg border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 cursor-pointer transition">
+              <p class="text-xs font-semibold text-emerald-700">FOUND • ${p.found.id}</p>
+              <p class="font-bold text-[#0f2744] mt-0.5">${p.found.name}</p>
+              <p class="text-xs text-slate-600 mt-1">${p.found.location} &bull; ${p.found.returned_to || 'N/A'}</p>
+            </div>
+          </div>
+        </div>
+      `).join('') || '<div class="bg-white rounded-xl p-6 text-center text-sm text-slate-500 border border-slate-200">No candidate matches found yet.</div>';
+    }
+
+    function renderBrowse() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const typeFilter = document.getElementById('filter-type').value;
+      const statusFilter = document.getElementById('filter-status').value;
+
+      let items = [...db.lost, ...db.found];
+      if (typeFilter !== 'all') items = items.filter(i => i.type === typeFilter);
+      if (statusFilter !== 'all') items = items.filter(i => i.status === statusFilter);
+      if (q) {
+        items = items.filter(i =>
+          [i.id, i.name, i.category, i.location, i.returned_to || '', i.description, i.status]
+            .some(v => String(v).toLowerCase().includes(q))
+        );
+      }
+
+      const tbody = document.getElementById('browse-tbody');
+      tbody.innerHTML = items.map(item => `
+        <tr onclick="openDetailsModal('${item.id}')" class="hover:bg-slate-50 cursor-pointer transition">
+          <td class="px-4 py-3 font-semibold text-xs ${item.type === 'lost' ? 'text-amber-700' : 'text-emerald-700'}">${item.type.toUpperCase()}</td>
+          <td class="px-4 py-3 font-mono text-xs">${item.id}</td>
+          <td class="px-4 py-3 font-medium text-[#0f2744]">${item.name}</td>
+          <td class="px-4 py-3 text-slate-600 text-xs">${item.category}</td>
+          <td class="px-4 py-3">
+            <div class="text-slate-700">${item.location}</div>
+            ${item.type === 'found' && item.returned_to ? `<div class="text-[11px] text-emerald-700 font-medium mt-0.5">Returned to: ${item.returned_to}</div>` : ''}
+          </td>
+          <td class="px-4 py-3">${statusBadge(item.status)}</td>
+          <td class="px-4 py-3 text-right space-x-1">
+            <button onclick="event.stopPropagation(); openDetailsModal('${item.id}')" class="px-2.5 py-1 rounded text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">Details</button>
+            ${item.status !== 'Claimed' ? `<button onclick="event.stopPropagation(); openClaimModal('${item.id}')" class="px-2.5 py-1 rounded text-xs font-medium bg-[#2563eb] hover:bg-blue-700 text-white">Claim</button>` : ''}
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">No matching items found.</td></tr>';
+    }
+
+    ['search-input', 'filter-type', 'filter-status'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderBrowse);
+      document.getElementById(id).addEventListener('change', renderBrowse);
+    });
+
+    function resetSampleData() {
+      db = getSeedData();
+      saveData(db);
+      showToast('Sample data reset.');
+      renderAll();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
