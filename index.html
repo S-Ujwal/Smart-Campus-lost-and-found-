@@ -5,96 +5,200 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart Campus Lost & Found | PES University</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
             pes: {
-              navy: '#0f2744',
+              navy: '#0b1f3a',
+              navyLight: '#132f55',
               blue: '#2563eb',
               amber: '#f59e0b',
-              light: '#f1f5f9',
             }
           }
         }
       }
     };
   </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .glass-nav { background: rgba(11, 31, 58, 0.94); backdrop-filter: blur(12px); }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
 
-  <!-- Header / Navbar -->
-  <header class="bg-[#0f2744] text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-[#f59e0b] text-[#0f2744] font-bold flex items-center justify-center text-lg shadow">
-          LF
+  <!-- Navbar -->
+  <header class="glass-nav text-white sticky top-0 z-30 border-b border-white/10 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('dashboard')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 text-[#0b1f3a] font-extrabold flex items-center justify-center text-sm shadow-md ring-2 ring-amber-300/30">
+            LF
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">Smart Campus Lost &amp; Found</h1>
+            <p class="text-[11px] text-slate-300 tracking-wide flex items-center gap-1.5">
+              PES University &bull; UE26CS151A
+              <span id="mode-pill" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-semibold text-amber-300">Demo Mode</span>
+            </p>
+          </div>
         </div>
-        <div>
-          <h1 class="text-lg font-bold leading-tight tracking-tight">Smart Campus Lost & Found</h1>
-          <p class="text-xs text-slate-300">PES University &bull; UE26CS151A Portal</p>
+
+        <div class="flex items-center gap-2">
+          <!-- Auth Status / Buttons -->
+          <div id="auth-guest-actions" class="flex items-center gap-2">
+            <button onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+              Sign In
+            </button>
+            <button onclick="openAuthModal('signup')" class="hidden sm:inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-[#0b1f3a] transition">
+              Sign Up
+            </button>
+          </div>
+          <div id="auth-user-actions" class="hidden flex items-center gap-2">
+            <div class="hidden sm:flex flex-col items-end leading-tight">
+              <span id="nav-user-name" class="text-xs font-bold text-white"></span>
+              <span id="nav-user-meta" class="text-[10px] text-slate-300 font-mono"></span>
+            </div>
+            <span id="nav-role-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/20 text-blue-200 border border-blue-400/30">Student</span>
+            <button onclick="handleSignOut()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-red-500/80 text-white transition">
+              Sign Out
+            </button>
+          </div>
         </div>
       </div>
-      <nav class="flex flex-wrap gap-1.5" id="nav-tabs">
-        <button data-tab="dashboard" class="tab-btn px-3 py-1.5 rounded-md text-sm font-medium bg-[#2563eb] text-white">Dashboard</button>
-        <button data-tab="report-lost" class="tab-btn px-3 py-1.5 rounded-md text-sm font-medium text-slate-200 hover:bg-white/10">Report Lost</button>
-        <button data-tab="report-found" class="tab-btn px-3 py-1.5 rounded-md text-sm font-medium text-slate-200 hover:bg-white/10">Report Found</button>
-        <button data-tab="browse" class="tab-btn px-3 py-1.5 rounded-md text-sm font-medium text-slate-200 hover:bg-white/10">Browse & Search</button>
-        <button data-tab="matches" class="tab-btn px-3 py-1.5 rounded-md text-sm font-medium text-slate-200 hover:bg-white/10">Possible Matches</button>
+
+      <!-- Tab Bar -->
+      <nav id="nav-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-2.5 -mx-1 px-1">
+        <button data-tab="dashboard" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">Dashboard</button>
+        <button data-tab="report-lost" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">Report Lost</button>
+        <button data-tab="report-found" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">Report Found</button>
+        <button data-tab="browse" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">Browse &amp; Search</button>
+        <button data-tab="matches" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+          Possible Matches
+          <span id="nav-match-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-[#0b1f3a]">0</span>
+        </button>
       </nav>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full">
 
-    <!-- Toast -->
-    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#0f2744] text-white px-4 py-3 rounded-lg shadow-lg text-sm font-medium border-l-4 border-[#f59e0b]"></div>
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 flex items-center gap-2.5 bg-[#0b1f3a] text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium border border-white/10">
+      <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+      <span id="toast-msg"></span>
+    </div>
 
     <!-- DASHBOARD -->
-    <section id="tab-dashboard" class="tab-panel space-y-6">
+    <section id="tab-dashboard" class="tab-panel fade-in space-y-6">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b1f3a] via-[#123058] to-[#1e40af] text-white p-6 sm:p-8 shadow-md">
+        <div class="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-amber-400/15 blur-2xl pointer-events-none"></div>
+        <div class="absolute right-8 bottom-0 w-40 h-40 rounded-full bg-blue-400/15 blur-2xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+          <div class="max-w-xl">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-amber-300 border border-white/15">
+              Campus Recovery Portal
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-3">Lost something on campus?</h2>
+            <p class="text-sm text-slate-200/90 mt-1.5">Report lost or found belongings, track drop-off desks, and match items in real time with PES SRN verification.</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="switchTab('report-lost')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0b1f3a] font-bold text-sm shadow transition">
+              Report Lost Item
+            </button>
+            <button onclick="switchTab('report-found')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 font-semibold text-sm backdrop-blur transition">
+              Report Found Item
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Lost</p>
-          <p id="stat-lost" class="text-2xl font-bold text-[#0f2744] mt-1">0</p>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Lost</p>
+            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+            </span>
+          </div>
+          <p id="stat-lost" class="text-3xl font-extrabold text-[#0b1f3a] mt-2">0</p>
           <p id="stat-lost-sub" class="text-xs text-slate-500 mt-1">0 pending</p>
         </div>
-        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Found</p>
-          <p id="stat-found" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Found</p>
+            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+          </div>
+          <p id="stat-found" class="text-3xl font-extrabold text-emerald-700 mt-2">0</p>
           <p id="stat-found-sub" class="text-xs text-slate-500 mt-1">0 available</p>
         </div>
-        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Claimed Items</p>
-          <p id="stat-claimed" class="text-2xl font-bold text-[#2563eb] mt-1">0</p>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Claimed</p>
+            <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </span>
+          </div>
+          <p id="stat-claimed" class="text-3xl font-extrabold text-blue-600 mt-2">0</p>
           <p class="text-xs text-slate-500 mt-1">Returned to owners</p>
         </div>
-        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Possible Matches</p>
-          <p id="stat-matches" class="text-2xl font-bold text-[#f59e0b] mt-1">0</p>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition cursor-pointer" onclick="switchTab('matches')">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Matches</p>
+            <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </span>
+          </div>
+          <p id="stat-matches" class="text-3xl font-extrabold text-amber-500 mt-2">0</p>
           <p class="text-xs text-slate-500 mt-1">Score &ge; 35%</p>
         </div>
       </div>
 
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <!-- Recent Activity with Isolated Sample Toggle -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-[#0f2744]">Recent Campus Activity</h2>
-            <p class="text-xs text-slate-500">Click any row to view full item details or claim it.</p>
+            <h3 class="text-base font-bold text-[#0b1f3a]">Recent Campus Activity</h3>
+            <p class="text-xs text-slate-500">Sample items are isolated in their own source column and excluded from Main totals unless selected.</p>
           </div>
-          <button onclick="switchTab('browse')" class="text-xs font-semibold text-[#2563eb] hover:underline">View All &rarr;</button>
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button onclick="setDataScope('main')" class="scope-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition" data-scope="main">Main Only</button>
+            <button onclick="setDataScope('all')" class="scope-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition" data-scope="all">All</button>
+            <button onclick="setDataScope('sample')" class="scope-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition" data-scope="sample">Sample Only</button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+            <thead class="bg-slate-50/80 text-slate-500 text-[11px] font-semibold uppercase tracking-wider">
               <tr>
-                <th class="px-4 py-3">Type</th>
+                <th class="px-5 py-3">Type</th>
+                <th class="px-4 py-3">Source</th>
                 <th class="px-4 py-3">ID</th>
-                <th class="px-4 py-3">Item Name</th>
+                <th class="px-4 py-3">Item</th>
                 <th class="px-4 py-3">Location</th>
                 <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3 text-right">Action</th>
+                <th class="px-5 py-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody id="recent-tbody" class="divide-y divide-slate-100"></tbody>
@@ -104,30 +208,32 @@
     </section>
 
     <!-- REPORT LOST -->
-    <section id="tab-report-lost" class="tab-panel hidden">
-      <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <h2 class="text-xl font-bold text-[#0f2744]">Report a Lost Item</h2>
-        <p class="text-sm text-slate-500 mt-1">Submit details so students and security can help locate your item.</p>
-        <form id="form-lost" class="mt-5 space-y-4">
+    <section id="tab-report-lost" class="tab-panel fade-in hidden">
+      <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-5 bg-gradient-to-r from-[#0b1f3a] to-[#173866] text-white">
+          <h2 class="text-xl font-bold">Report a Lost Item</h2>
+          <p class="text-xs text-slate-300 mt-1">Provide details so our match finder can locate it quickly.</p>
+        </div>
+        <form id="form-lost" class="p-6 space-y-4">
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Student Name *</label>
-              <input type="text" id="lost-student" required placeholder="e.g., Rahul Sharma" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Student Name *</label>
+              <input type="text" id="lost-student" required placeholder="e.g., Rahul Sharma" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">SRN *</label>
-              <input type="text" id="lost-srn" required placeholder="PES2UG26CS001" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-[#2563eb] outline-none" />
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">SRN *</label>
+              <input type="text" id="lost-srn" required placeholder="PES2UG26CS001" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase font-mono focus:ring-2 focus:ring-blue-500 outline-none transition" />
               <p id="lost-srn-err" class="text-xs text-red-600 mt-1 hidden">Expected format like PES2UG26CS001</p>
             </div>
           </div>
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Item Name *</label>
-              <input type="text" id="lost-name" required placeholder="e.g., Blue Water Bottle" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Item Name *</label>
+              <input type="text" id="lost-name" required placeholder="e.g., Blue Water Bottle" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Category *</label>
-              <select id="lost-category" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none">
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Category *</label>
+              <select id="lost-category" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none transition">
                 <option value="Electronics">Electronics</option>
                 <option value="Books">Books</option>
                 <option value="Accessories">Accessories</option>
@@ -138,48 +244,52 @@
           </div>
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Last Seen Location *</label>
-              <input type="text" id="lost-location" required placeholder="e.g., Library" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Last Seen Location *</label>
+              <input type="text" id="lost-location" required placeholder="e.g., Library" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Date Lost *</label>
-              <input type="date" id="lost-date" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Date Lost *</label>
+              <input type="date" id="lost-date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition" />
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Description *</label>
-            <textarea id="lost-desc" rows="3" required placeholder="Brand, color, stickers, or identifying marks..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none"></textarea>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Description *</label>
+            <textarea id="lost-desc" rows="3" required placeholder="Brand, color, stickers, or identifying marks..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition"></textarea>
           </div>
-          <button type="submit" class="w-full bg-[#0f2744] hover:bg-[#1b3a63] text-white font-semibold py-2.5 rounded-lg text-sm transition">Submit Lost Report</button>
+          <button type="submit" class="w-full bg-[#0b1f3a] hover:bg-[#173866] text-white font-semibold py-3 rounded-xl text-sm shadow-sm transition">
+            Submit Lost Report
+          </button>
         </form>
       </div>
     </section>
 
     <!-- REPORT FOUND -->
-    <section id="tab-report-found" class="tab-panel hidden">
-      <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <h2 class="text-xl font-bold text-[#0f2744]">Report a Found Item</h2>
-        <p class="text-sm text-slate-500 mt-1">Log an item you found and record where you returned or dropped it off.</p>
-        <form id="form-found" class="mt-5 space-y-4">
+    <section id="tab-report-found" class="tab-panel fade-in hidden">
+      <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-5 bg-gradient-to-r from-emerald-700 to-emerald-600 text-white">
+          <h2 class="text-xl font-bold">Report a Found Item</h2>
+          <p class="text-xs text-emerald-100 mt-1">Log the item and specify where you returned or dropped it off.</p>
+        </div>
+        <form id="form-found" class="p-6 space-y-4">
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Finder Name *</label>
-              <input type="text" id="found-student" required placeholder="e.g., Ananya Rao" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Finder Name *</label>
+              <input type="text" id="found-student" required placeholder="e.g., Ananya Rao" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">SRN *</label>
-              <input type="text" id="found-srn" required placeholder="PES2UG26CS015" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-[#2563eb] outline-none" />
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">SRN *</label>
+              <input type="text" id="found-srn" required placeholder="PES2UG26CS015" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase font-mono focus:ring-2 focus:ring-emerald-500 outline-none transition" />
               <p id="found-srn-err" class="text-xs text-red-600 mt-1 hidden">Expected format like PES2UG26CS001</p>
             </div>
           </div>
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Item Name *</label>
-              <input type="text" id="found-name" required placeholder="e.g., Blue Bottle" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Item Name *</label>
+              <input type="text" id="found-name" required placeholder="e.g., Blue Bottle" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Category *</label>
-              <select id="found-category" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none">
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Category *</label>
+              <select id="found-category" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition">
                 <option value="Electronics">Electronics</option>
                 <option value="Books">Books</option>
                 <option value="Accessories">Accessories</option>
@@ -190,17 +300,17 @@
           </div>
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Found Location *</label>
-              <input type="text" id="found-location" required placeholder="e.g., Library" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Found Location *</label>
+              <input type="text" id="found-location" required placeholder="e.g., Library" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Date Found *</label>
-              <input type="date" id="found-date" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Date Found *</label>
+              <input type="date" id="found-date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition" />
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Returned To / Drop-off Location *</label>
-            <select id="found-returned-to" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none">
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Returned To / Drop-off Location *</label>
+            <select id="found-returned-to" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition">
               <option value="Security Desk - Main Gate">Security Desk - Main Gate</option>
               <option value="Library Front Desk">Library Front Desk</option>
               <option value="Admin Block / Lost & Found Office">Admin Block / Lost & Found Office</option>
@@ -208,46 +318,59 @@
               <option value="Keeping it with me / Contact Finder">Keeping it with me / Contact Finder</option>
               <option value="Other">Other (specify below)</option>
             </select>
-            <input type="text" id="found-returned-other" placeholder="Enter custom drop-off location..." class="hidden mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
+            <input type="text" id="found-returned-other" placeholder="Enter custom drop-off location..." class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition" />
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Description *</label>
-            <textarea id="found-desc" rows="3" required placeholder="Any identifying details..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none"></textarea>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Description *</label>
+            <textarea id="found-desc" rows="3" required placeholder="Any identifying details..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition"></textarea>
           </div>
-          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">Submit Found Report</button>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl text-sm shadow-sm transition">
+            Submit Found Report
+          </button>
         </form>
       </div>
     </section>
 
     <!-- BROWSE & SEARCH -->
-    <section id="tab-browse" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row gap-3">
-        <input type="text" id="search-input" placeholder="Search by ID, name, category, location, returned-to, or keyword..." class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#2563eb] outline-none" />
-        <select id="filter-type" class="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none">
-          <option value="all">All Types</option>
-          <option value="lost">Lost Only</option>
-          <option value="found">Found Only</option>
-        </select>
-        <select id="filter-status" class="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none">
-          <option value="all">All Statuses</option>
-          <option value="Pending">Pending</option>
-          <option value="Available">Available</option>
-          <option value="Claimed">Claimed</option>
-        </select>
+    <section id="tab-browse" class="tab-panel fade-in hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 flex flex-col lg:flex-row gap-3">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+          <input type="text" id="search-input" placeholder="Search by ID, name, category, location, returned-to, or keyword..." class="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="filter-source" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none">
+            <option value="main">Main Items Only</option>
+            <option value="all">All (Main + Sample)</option>
+            <option value="sample">Sample Only</option>
+          </select>
+          <select id="filter-type" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none">
+            <option value="all">All Types</option>
+            <option value="lost">Lost Only</option>
+            <option value="found">Found Only</option>
+          </select>
+          <select id="filter-status" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none">
+            <option value="all">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Available">Available</option>
+            <option value="Claimed">Claimed</option>
+          </select>
+        </div>
       </div>
 
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+            <thead class="bg-slate-50/80 text-slate-500 text-[11px] font-semibold uppercase tracking-wider">
               <tr>
-                <th class="px-4 py-3">Type</th>
+                <th class="px-5 py-3">Type</th>
+                <th class="px-4 py-3">Source</th>
                 <th class="px-4 py-3">ID</th>
-                <th class="px-4 py-3">Item Name</th>
+                <th class="px-4 py-3">Item</th>
                 <th class="px-4 py-3">Category</th>
-                <th class="px-4 py-3">Location & Drop-off</th>
+                <th class="px-4 py-3">Location &amp; Drop-off</th>
                 <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3 text-right">Actions</th>
+                <th class="px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody id="browse-tbody" class="divide-y divide-slate-100"></tbody>
@@ -257,184 +380,522 @@
     </section>
 
     <!-- POSSIBLE MATCHES -->
-    <section id="tab-matches" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-        <h2 class="text-lg font-bold text-[#0f2744]">Rule-Based Match Finder</h2>
-        <p class="text-xs text-slate-500 mt-1">Scores lost &amp; found pairs based on category (+35), location (+25), shared keywords (up to +40), and date proximity (up to +10). Click any item card to inspect details.</p>
+    <section id="tab-matches" class="tab-panel fade-in hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-[#0b1f3a]">Rule-Based Match Finder</h2>
+          <p class="text-xs text-slate-500 mt-1">Scores lost &amp; found pairs by category (+35), location (+25), shared keywords (up to +40), and date proximity (up to +10).</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start">
+          <button onclick="setDataScope('main')" class="scope-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition" data-scope="main">Main Only</button>
+          <button onclick="setDataScope('all')" class="scope-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition" data-scope="all">All</button>
+          <button onclick="setDataScope('sample')" class="scope-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition" data-scope="sample">Sample Only</button>
+        </div>
       </div>
       <div id="matches-container" class="space-y-4"></div>
     </section>
   </main>
 
   <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
-    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+  <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
       <p>Smart Campus Lost &amp; Found Portal &bull; PES University (UE26CS151A)</p>
-      <button onclick="resetSampleData()" class="text-slate-600 hover:text-red-600 font-medium underline">Reset Sample Data</button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-toggle-samples" onclick="toggleSampleVisibility()" class="px-3 py-1.5 rounded-lg border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 font-semibold transition">
+          Show Sample Preview
+        </button>
+        <button id="btn-clear-all" onclick="openClearModal()" class="hidden px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 font-semibold transition">
+          Clear Main Data (Admin)
+        </button>
+      </div>
     </div>
   </footer>
 
-  <!-- ITEM DETAILS MODAL -->
-  <div id="details-modal" class="hidden fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-xl max-w-lg w-full overflow-hidden">
-      <div class="bg-[#0f2744] text-white px-5 py-4 flex items-center justify-between">
+  <!-- AUTH MODAL (Sign In / Sign Up) -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden fade-in">
+      <div class="bg-[#0b1f3a] text-white px-6 py-4 flex items-center justify-between">
         <div>
-          <h3 id="modal-det-title" class="text-lg font-bold">Item Details</h3>
-          <p id="modal-det-sub" class="text-xs text-slate-300"></p>
+          <h3 id="auth-title" class="text-lg font-bold">Sign In</h3>
+          <p id="auth-subtitle" class="text-xs text-slate-300">Access multi-user campus records</p>
         </div>
-        <button onclick="closeModal('details-modal')" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
+        <button onclick="closeModal('auth-modal')" class="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xl leading-none">&times;</button>
       </div>
-      <div id="modal-det-body" class="p-5 space-y-3 text-sm"></div>
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-        <button onclick="closeModal('details-modal')" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-200">Close</button>
-        <button id="modal-det-claim-btn" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[#2563eb] text-white hover:bg-blue-700">Claim Item</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- CLAIM MODAL -->
-  <div id="claim-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-xl max-w-md w-full overflow-hidden">
-      <div class="bg-[#0f2744] text-white px-5 py-4 flex items-center justify-between">
-        <h3 class="text-lg font-bold">Claim Item</h3>
-        <button onclick="closeModal('claim-modal')" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-      <form id="form-claim" class="p-5 space-y-3 text-sm">
-        <input type="hidden" id="claim-item-id" />
-        <p id="claim-item-summary" class="text-xs bg-slate-50 border border-slate-200 rounded-lg p-3 text-slate-700"></p>
-        <div>
-          <label class="block font-medium text-slate-700 mb-1">Claimant Name *</label>
-          <input type="text" id="claim-name" required class="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:ring-2 focus:ring-[#2563eb]" />
+      <form id="form-auth" class="p-6 space-y-3.5 text-sm">
+        <div id="auth-notice" class="hidden text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3"></div>
+        <div id="auth-signup-fields" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Full Name *</label>
+            <input type="text" id="auth-name" placeholder="e.g., Rahul Sharma" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">PES SRN *</label>
+            <input type="text" id="auth-srn" placeholder="PES2UG26CS001" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 uppercase font-mono outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
         </div>
         <div>
-          <label class="block font-medium text-slate-700 mb-1">Claimant SRN *</label>
-          <input type="text" id="claim-srn" required placeholder="PES2UG26CS001" class="w-full rounded-lg border border-slate-300 px-3 py-2 uppercase outline-none focus:ring-2 focus:ring-[#2563eb]" />
-          <p id="claim-srn-err" class="text-xs text-red-600 mt-1 hidden">Expected format like PES2UG26CS001</p>
+          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Email *</label>
+          <input type="email" id="auth-email" required placeholder="student@pesu.pes.edu" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
-          <label class="block font-medium text-slate-700 mb-1">Returned / Handed Over At</label>
-          <input type="text" id="claim-returned-to" placeholder="e.g., Library Front Desk" class="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:ring-2 focus:ring-[#2563eb]" />
+          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Password *</label>
+          <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
-        <div>
-          <label class="block font-medium text-slate-700 mb-1">Verification / Ownership Proof *</label>
-          <textarea id="claim-proof" rows="2" required placeholder="Describe a unique mark, wallpaper, contents, etc." class="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:ring-2 focus:ring-[#2563eb]"></textarea>
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('claim-modal')" class="px-4 py-2 rounded-lg text-slate-700 hover:bg-slate-100">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700">Confirm Claim</button>
+        <p id="auth-error" class="text-xs text-red-600 hidden"></p>
+        <button type="submit" id="auth-submit-btn" class="w-full bg-[#0b1f3a] hover:bg-[#173866] text-white font-semibold py-2.5 rounded-xl transition shadow-sm">
+          Sign In
+        </button>
+        <div class="text-center text-xs text-slate-500 pt-1">
+          <span id="auth-switch-text">Don't have an account?</span>
+          <button type="button" id="auth-switch-btn" onclick="toggleAuthMode()" class="text-blue-600 font-semibold hover:underline ml-1">Sign Up</button>
         </div>
       </form>
     </div>
   </div>
 
+  <!-- ITEM DETAILS MODAL -->
+  <div id="details-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden fade-in">
+      <div class="bg-[#0b1f3a] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="modal-det-title" class="text-lg font-bold">Item Details</h3>
+          <p id="modal-det-sub" class="text-xs text-slate-300"></p>
+        </div>
+        <button onclick="closeModal('details-modal')" class="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xl leading-none">&times;</button>
+      </div>
+      <div id="modal-det-body" class="p-6 space-y-3 text-sm"></div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+        <button onclick="closeModal('details-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-200 transition">Close</button>
+        <button id="modal-det-claim-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">Claim Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLAIM MODAL -->
+  <div id="claim-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden fade-in">
+      <div class="bg-[#0b1f3a] text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-lg font-bold">Claim Item</h3>
+        <button onclick="closeModal('claim-modal')" class="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xl leading-none">&times;</button>
+      </div>
+      <form id="form-claim" class="p-6 space-y-3.5 text-sm">
+        <input type="hidden" id="claim-item-id" />
+        <p id="claim-item-summary" class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-700"></p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Claimant Name *</label>
+          <input type="text" id="claim-name" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Claimant SRN *</label>
+          <input type="text" id="claim-srn" required placeholder="PES2UG26CS001" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 uppercase font-mono outline-none focus:ring-2 focus:ring-blue-500" />
+          <p id="claim-srn-err" class="text-xs text-red-600 mt-1 hidden">Expected format like PES2UG26CS001</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Returned / Handed Over At</label>
+          <input type="text" id="claim-returned-to" placeholder="e.g., Library Front Desk" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Verification / Ownership Proof *</label>
+          <textarea id="claim-proof" rows="2" required placeholder="Describe a unique mark, wallpaper, contents, etc." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('claim-modal')" class="px-4 py-2 rounded-xl text-slate-700 hover:bg-slate-100 font-medium">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 shadow-sm">Confirm Claim</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN CLEAR DATA MODAL (Secured by Supabase RLS, no hardcoded password) -->
+  <div id="clear-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden fade-in p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-[#0b1f3a]">Clear Main Records?</h3>
+      <p class="text-xs text-slate-500 mt-1.5">This deletes all <strong>Main</strong> lost/found records (sample preview items stay untouched). Type <span class="font-mono font-bold text-slate-700">CONFIRM CLEAR</span> below to proceed.</p>
+      <input type="text" id="clear-confirm-input" placeholder="CONFIRM CLEAR" class="mt-3 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-center font-mono text-sm outline-none focus:ring-2 focus:ring-red-500" />
+      <p id="clear-confirm-err" class="text-xs text-red-600 mt-1 hidden">Please type CONFIRM CLEAR exactly.</p>
+      <div class="mt-5 flex gap-2 justify-center">
+        <button onclick="closeModal('clear-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancel</button>
+        <button onclick="confirmClearMainData()" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition">Clear Main Data</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'pes_campus_lost_found_v2';
+    // =========================================================================
+    // SUPABASE CONFIGURATION (Replace with your Project URL & public ANON key)
+    // NEVER put your service_role key in this file!
+    // =========================================================================
+    const SUPABASE_URL = 'https://verqlzgetlmdjkqsqxwy.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_gzVkHB1BRgtMxEpIhZAUgA_LUnNnZoP';
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith('http') &&
+      SUPABASE_ANON_KEY.length > 20 &&
+      !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE');
+
+    const supabaseClient = isSupabaseConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const LOCAL_KEY = 'pes_campus_lf_main_v4';
     const SRN_REGEX = /^PES\d+UG\d{2}[A-Z]{2,4}\d{3}$/i;
     const STOP_WORDS = new Set(['a','an','the','with','and','or','for','of','in','on','to','item','college','logo','campus','black','blue','red','white']);
 
-    function getSeedData() {
-      return {
-        lost: [
-          {
-            id: 'L101',
-            type: 'lost',
-            student_name: 'Rahul',
-            srn: 'PES2UG26CS001',
-            name: 'Blue Water Bottle',
-            category: 'Personal Belongings',
-            location: 'Library',
-            date: '03-12-2026',
-            description: 'Blue bottle with PES logo sticker on the cap.',
-            status: 'Pending',
-            claim_details: null
-          },
-          {
-            id: 'L102',
-            type: 'lost',
-            student_name: 'Karthik',
-            srn: 'PES2UG26EC014',
-            name: 'Scientific Calc.',
-            category: 'Electronics',
-            location: 'Block A',
-            date: '04-12-2026',
-            description: 'Casio fx-991ES Plus with initials on the back.',
-            status: 'Pending',
-            claim_details: null
-          },
-          {
-            id: 'L103',
-            type: 'lost',
-            student_name: 'Sneha',
-            srn: 'PES2UG26CS042',
-            name: 'Notebook',
-            category: 'Books',
-            location: 'Seminar Hall',
-            date: '05-12-2026',
-            description: 'Classmate spiral notebook for Python notes.',
-            status: 'Pending',
-            claim_details: null
-          },
-          {
-            id: 'L104',
-            type: 'lost',
-            student_name: 'Arjun',
-            srn: 'PES2UG26ME008',
-            name: 'USB Drive',
-            category: 'Electronics',
-            location: 'Computer Lab',
-            date: '06-12-2026',
-            description: 'SanDisk 64GB red and black flash drive.',
-            status: 'Pending',
-            claim_details: null
-          }
-        ],
-        found: [
-          {
-            id: 'F101',
-            type: 'found',
-            student_name: 'Ananya',
-            srn: 'PES2UG26CS015',
-            name: 'Blue Bottle',
-            category: 'Personal Belongings',
-            location: 'Library',
-            returned_to: 'Library Front Desk',
-            date: '03-12-2026',
-            description: 'Blue bottle with college logo found near reading table.',
-            status: 'Available',
-            claim_details: null
-          }
-        ]
-      };
-    }
-
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          const seed = getSeedData();
-          saveData(seed);
-          return seed;
-        }
-        return JSON.parse(raw);
-      } catch {
-        return getSeedData();
+    // Isolated Sample Data (never mixed into main storage or DB inserts)
+    const SAMPLE_ITEMS = [
+      {
+        id: 'S-L101', type: 'lost', is_sample: true, student_name: 'Rahul', srn: 'PES2UG26CS001',
+        name: 'Blue Water Bottle', category: 'Personal Belongings', location: 'Library',
+        item_date: '03-12-2026', description: 'Blue bottle with PES logo sticker on the cap.',
+        status: 'Pending', returned_to: null, claim_details: null
+      },
+      {
+        id: 'S-L102', type: 'lost', is_sample: true, student_name: 'Karthik', srn: 'PES2UG26EC014',
+        name: 'Scientific Calc.', category: 'Electronics', location: 'Block A',
+        item_date: '04-12-2026', description: 'Casio fx-991ES Plus with initials on the back.',
+        status: 'Pending', returned_to: null, claim_details: null
+      },
+      {
+        id: 'S-L103', type: 'lost', is_sample: true, student_name: 'Sneha', srn: 'PES2UG26CS042',
+        name: 'Notebook', category: 'Books', location: 'Seminar Hall',
+        item_date: '05-12-2026', description: 'Classmate spiral notebook for Python notes.',
+        status: 'Pending', returned_to: null, claim_details: null
+      },
+      {
+        id: 'S-F101', type: 'found', is_sample: true, student_name: 'Ananya', srn: 'PES2UG26CS015',
+        name: 'Blue Bottle', category: 'Personal Belongings', location: 'Library',
+        returned_to: 'Library Front Desk', item_date: '03-12-2026',
+        description: 'Blue bottle with college logo found near reading table.',
+        status: 'Available', claim_details: null
       }
-    }
+    ];
 
-    function saveData(data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    }
-
-    let db = loadData();
+    let state = {
+      mainItems: [],
+      dataScope: 'main', // 'main' | 'all' | 'sample'
+      user: null,
+      profile: null,     // { id, srn, full_name, role }
+      authMode: 'login', // 'login' | 'signup'
+    };
 
     function showToast(msg) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
+      document.getElementById('toast-msg').textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
+    // -------------------------------------------------------------------------
+    // STORAGE ADAPTER (Supabase when configured, localStorage fallback)
+    // -------------------------------------------------------------------------
+    async function loadMainItems() {
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient
+          .from('items')
+          .select('*')
+          .eq('is_sample', false)
+          .order('created_at', { ascending: false });
+        if (error) {
+          console.error('Supabase fetch error:', error);
+          showToast('Could not load live records.');
+          return;
+        }
+        state.mainItems = data || [];
+      } else {
+        try {
+          const raw = localStorage.getItem(LOCAL_KEY);
+          state.mainItems = raw ? JSON.parse(raw) : [];
+        } catch {
+          state.mainItems = [];
+        }
+      }
+      renderAll();
+    }
+
+    async function saveNewItem(item) {
+      if (supabaseClient) {
+        if (!state.user) {
+          openAuthModal('login', 'Please sign in to submit a report to the shared campus portal.');
+          return false;
+        }
+        const payload = { ...item, owner_id: state.user.id, is_sample: false };
+        const { error } = await supabaseClient.from('items').insert([payload]);
+        if (error) {
+          showToast(`Error: ${error.message}`);
+          return false;
+        }
+        await loadMainItems();
+        return true;
+      } else {
+        state.mainItems.unshift({ ...item, is_sample: false });
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(state.mainItems));
+        renderAll();
+        return true;
+      }
+    }
+
+    async function updateItemClaim(item, claim_details) {
+      if (item.is_sample) {
+        showToast('Sample items are read-only previews.');
+        return false;
+      }
+      if (supabaseClient) {
+        if (!state.user) {
+          openAuthModal('login', 'Please sign in to claim an item.');
+          return false;
+        }
+        const { error } = await supabaseClient
+          .from('items')
+          .update({ status: 'Claimed', claim_details })
+          .eq('id', item.id);
+        if (error) {
+          showToast(`Update blocked: ${error.message}`);
+          return false;
+        }
+        await loadMainItems();
+        return true;
+      } else {
+        const target = state.mainItems.find(i => i.id === item.id);
+        if (target) {
+          target.status = 'Claimed';
+          target.claim_details = claim_details;
+        }
+        if (item.type === 'found') {
+          state.mainItems.forEach(lost => {
+            if (
+              lost.type === 'lost' &&
+              lost.srn.toUpperCase() === claim_details.claimer_srn &&
+              lost.status === 'Pending' &&
+              lost.category === item.category
+            ) {
+              lost.status = 'Claimed';
+              lost.claim_details = { ...claim_details, matched_found_id: item.id };
+            }
+          });
+        }
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(state.mainItems));
+        renderAll();
+        return true;
+      }
+    }
+
+    async function clearAllMainItems() {
+      if (supabaseClient) {
+        if (!state.profile || state.profile.role !== 'admin') {
+          showToast('Only an authenticated admin can clear main records.');
+          return false;
+        }
+        const { error } = await supabaseClient
+          .from('items')
+          .delete()
+          .eq('is_sample', false);
+        if (error) {
+          showToast(`Delete blocked by RLS: ${error.message}`);
+          return false;
+        }
+        await loadMainItems();
+        return true;
+      } else {
+        state.mainItems = [];
+        localStorage.setItem(LOCAL_KEY, JSON.stringify([]));
+        renderAll();
+        return true;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // AUTHENTICATION
+    // -------------------------------------------------------------------------
+    async function initAuth() {
+      const modePill = document.getElementById('mode-pill');
+      if (supabaseClient) {
+        modePill.textContent = 'Live Cloud';
+        modePill.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-[10px] font-semibold text-emerald-300';
+
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) {
+          state.user = session.user;
+          await fetchUserProfile();
+        }
+
+        supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+          state.user = session ? session.user : null;
+          if (state.user) await fetchUserProfile();
+          else state.profile = null;
+          updateAuthUI();
+          await loadMainItems();
+        });
+
+        // Realtime subscription for multi-user updates
+        supabaseClient
+          .channel('campus-items-changes')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, () => {
+            loadMainItems();
+          })
+          .subscribe();
+      } else {
+        modePill.textContent = 'Local Demo';
+      }
+      updateAuthUI();
+      await loadMainItems();
+    }
+
+    async function fetchUserProfile() {
+      if (!supabaseClient || !state.user) return;
+      const { data } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id', state.user.id)
+        .maybeSingle();
+      state.profile = data || null;
+      prefillFormsFromProfile();
+    }
+
+    function prefillFormsFromProfile() {
+      if (!state.profile) return;
+      ['lost-student', 'found-student', 'claim-name'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = state.profile.full_name;
+      });
+      ['lost-srn', 'found-srn', 'claim-srn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = state.profile.srn;
+      });
+    }
+
+    function updateAuthUI() {
+      const guest = document.getElementById('auth-guest-actions');
+      const userBox = document.getElementById('auth-user-actions');
+      const clearBtn = document.getElementById('btn-clear-all');
+
+      if (state.user && state.profile) {
+        guest.classList.add('hidden');
+        userBox.classList.remove('hidden');
+        document.getElementById('nav-user-name').textContent = state.profile.full_name;
+        document.getElementById('nav-user-meta').textContent = state.profile.srn;
+        const badge = document.getElementById('nav-role-badge');
+        badge.textContent = state.profile.role;
+        badge.className = state.profile.role === 'admin'
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/40'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/20 text-blue-200 border border-blue-400/30';
+        if (state.profile.role === 'admin') clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      } else if (!supabaseClient) {
+        guest.classList.remove('hidden');
+        userBox.classList.add('hidden');
+        clearBtn.classList.remove('hidden');
+      } else {
+        guest.classList.remove('hidden');
+        userBox.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    function openAuthModal(mode = 'login', notice = '') {
+      state.authMode = mode;
+      const signupFields = document.getElementById('auth-signup-fields');
+      const title = document.getElementById('auth-title');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const switchText = document.getElementById('auth-switch-text');
+      const switchBtn = document.getElementById('auth-switch-btn');
+      const noticeEl = document.getElementById('auth-notice');
+      document.getElementById('auth-error').classList.add('hidden');
+
+      if (notice) {
+        noticeEl.textContent = notice;
+        noticeEl.classList.remove('hidden');
+      } else if (!supabaseClient) {
+        noticeEl.textContent = 'Supabase keys are not configured yet. Set SUPABASE_URL & SUPABASE_ANON_KEY inside index.html to enable real multi-user login.';
+        noticeEl.classList.remove('hidden');
+      } else {
+        noticeEl.classList.add('hidden');
+      }
+
+      if (mode === 'signup') {
+        signupFields.classList.remove('hidden');
+        document.getElementById('auth-name').required = true;
+        document.getElementById('auth-srn').required = true;
+        title.textContent = 'Create Student Account';
+        submitBtn.textContent = 'Sign Up';
+        switchText.textContent = 'Already have an account?';
+        switchBtn.textContent = 'Sign In';
+      } else {
+        signupFields.classList.add('hidden');
+        document.getElementById('auth-name').required = false;
+        document.getElementById('auth-srn').required = false;
+        title.textContent = 'Sign In';
+        submitBtn.textContent = 'Sign In';
+        switchText.textContent = "Don't have an account?";
+        switchBtn.textContent = 'Sign Up';
+      }
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function toggleAuthMode() {
+      openAuthModal(state.authMode === 'login' ? 'signup' : 'login');
+    }
+
+    document.getElementById('form-auth').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+      if (!supabaseClient) {
+        errEl.textContent = 'Configure SUPABASE_URL and SUPABASE_ANON_KEY in index.html first.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+
+      if (state.authMode === 'signup') {
+        const full_name = document.getElementById('auth-name').value.trim();
+        const srn = document.getElementById('auth-srn').value.trim().toUpperCase();
+        if (!SRN_REGEX.test(srn)) {
+          errEl.textContent = 'Invalid SRN format (expected like PES2UG26CS001).';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const { data, error } = await supabaseClient.auth.signUp({ email, password });
+        if (error) {
+          errEl.textContent = error.message;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (data.user) {
+          const { error: profErr } = await supabaseClient.from('profiles').insert([
+            { id: data.user.id, srn, full_name, role: 'student' }
+          ]);
+          if (profErr) console.warn('Profile insert warning:', profErr.message);
+        }
+        closeModal('auth-modal');
+        showToast('Account created! Check your email if verification is enabled.');
+      } else {
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          errEl.textContent = error.message;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        closeModal('auth-modal');
+        showToast('Signed in successfully.');
+      }
+    });
+
+    async function handleSignOut() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      state.user = null;
+      state.profile = null;
+      updateAuthUI();
+      showToast('Signed out.');
+    }
+
+    // -------------------------------------------------------------------------
+    // HELPERS & MATCHING
+    // -------------------------------------------------------------------------
     function formatDisplayDate(iso) {
       if (!iso || !iso.includes('-')) return iso;
       const parts = iso.split('-');
@@ -457,23 +918,14 @@
     function computeMatchScore(lost, found) {
       let score = 0;
       const reasons = [];
-      if (lost.category.toLowerCase() === found.category.toLowerCase()) {
-        score += 35;
-        reasons.push('same category');
-      }
-      if (lost.location.trim().toLowerCase() === found.location.trim().toLowerCase()) {
-        score += 25;
-        reasons.push('same location');
-      }
+      if (lost.category.toLowerCase() === found.category.toLowerCase()) { score += 35; reasons.push('same category'); }
+      if (lost.location.trim().toLowerCase() === found.location.trim().toLowerCase()) { score += 25; reasons.push('same location'); }
       const lt = tokenize(`${lost.name} ${lost.description}`);
       const ft = tokenize(`${found.name} ${found.description}`);
       const overlap = [...lt].filter(t => ft.has(t));
-      if (overlap.length) {
-        score += Math.min(40, overlap.length * 15);
-        reasons.push(`keywords: ${overlap.join(', ')}`);
-      }
-      const d1 = parseDMY(lost.date);
-      const d2 = parseDMY(found.date);
+      if (overlap.length) { score += Math.min(40, overlap.length * 15); reasons.push(`keywords: ${overlap.join(', ')}`); }
+      const d1 = parseDMY(lost.item_date);
+      const d2 = parseDMY(found.item_date);
       if (d1 && d2) {
         const diff = Math.abs((d2 - d1) / (1000 * 60 * 60 * 24));
         if (diff === 0) { score += 10; reasons.push('same date'); }
@@ -482,31 +934,63 @@
       return { score: Math.min(100, score), reasons };
     }
 
-    function nextId(list, prefix) {
-      const nums = list.map(i => parseInt(String(i.id).replace(/\D/g, ''), 10)).filter(n => !isNaN(n));
+    function nextId(type) {
+      const prefix = type === 'lost' ? 'L' : 'F';
+      const nums = state.mainItems
+        .filter(i => i.type === type)
+        .map(i => parseInt(String(i.id).replace(/\D/g, ''), 10))
+        .filter(n => !isNaN(n));
       return `${prefix}${(nums.length ? Math.max(...nums) : 100) + 1}`;
     }
 
-    function statusBadge(status) {
-      if (status === 'Claimed') return '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Claimed</span>';
-      if (status === 'Available') return '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Available</span>';
-      return '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pending</span>';
+    function getScopedItems(scope = state.dataScope) {
+      if (scope === 'sample') return [...SAMPLE_ITEMS];
+      if (scope === 'all') return [...state.mainItems, ...SAMPLE_ITEMS];
+      return [...state.mainItems];
+    }
+
+    function setDataScope(scope) {
+      state.dataScope = scope;
+      document.getElementById('filter-source').value = scope;
+      renderAll();
+    }
+
+    function toggleSampleVisibility() {
+      if (state.dataScope === 'main') setDataScope('all');
+      else setDataScope('main');
     }
 
     function findItemById(id) {
-      const t = String(id).toUpperCase();
-      return db.lost.find(i => i.id.toUpperCase() === t) || db.found.find(i => i.id.toUpperCase() === t) || null;
+      return [...state.mainItems, ...SAMPLE_ITEMS].find(i => i.id.toUpperCase() === String(id).toUpperCase()) || null;
+    }
+
+    function statusBadge(status) {
+      if (status === 'Claimed') return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-600/20">Claimed</span>';
+      if (status === 'Available') return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20">Available</span>';
+      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20">Pending</span>';
+    }
+
+    function typePill(type) {
+      return type === 'lost'
+        ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-100/80 text-amber-800">Lost</span>'
+        : '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-100/80 text-emerald-800">Found</span>';
+    }
+
+    function sourcePill(isSample) {
+      return isSample
+        ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-100 text-purple-800">Sample</span>'
+        : '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600">Main</span>';
     }
 
     function switchTab(tab) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tab}`).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(b => {
-        if (b.dataset.tab === tab) {
-          b.className = 'tab-btn px-3 py-1.5 rounded-md text-sm font-medium bg-[#2563eb] text-white';
-        } else {
-          b.className = 'tab-btn px-3 py-1.5 rounded-md text-sm font-medium text-slate-200 hover:bg-white/10';
-        }
+        const isMatch = b.dataset.tab === tab;
+        const base = 'tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5';
+        b.className = isMatch
+          ? `${base} bg-white/15 text-white shadow-sm`
+          : `${base} text-slate-300 hover:text-white hover:bg-white/10`;
       });
       renderAll();
     }
@@ -517,42 +1001,37 @@
 
     document.getElementById('found-returned-to').addEventListener('change', (e) => {
       const other = document.getElementById('found-returned-other');
-      if (e.target.value === 'Other') {
-        other.classList.remove('hidden');
-        other.required = true;
-      } else {
-        other.classList.add('hidden');
-        other.required = false;
-      }
+      other.classList.toggle('hidden', e.target.value !== 'Other');
+      other.required = e.target.value === 'Other';
     });
 
     function openDetailsModal(id) {
       const item = findItemById(id);
       if (!item) return;
       document.getElementById('modal-det-title').textContent = `${item.id} — ${item.name}`;
-      document.getElementById('modal-det-sub').textContent = `${item.type.toUpperCase()} REPORT • ${item.category}`;
+      document.getElementById('modal-det-sub').textContent = `${item.type.toUpperCase()} • ${item.is_sample ? 'SAMPLE PREVIEW' : 'MAIN RECORD'} • ${item.category}`;
       const reporterLabel = item.type === 'lost' ? 'Reported By' : 'Found By';
       let html = `
-        <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
-          <div><p class="text-xs text-slate-500">Status</p><div class="mt-0.5">${statusBadge(item.status)}</div></div>
-          <div><p class="text-xs text-slate-500">Date</p><p class="font-medium">${item.date}</p></div>
-          <div><p class="text-xs text-slate-500">Location</p><p class="font-medium">${item.location}</p></div>
-          <div><p class="text-xs text-slate-500">${reporterLabel}</p><p class="font-medium">${item.student_name} (${item.srn})</p></div>
+        <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+          <div><p class="text-[11px] font-semibold uppercase text-slate-500">Status</p><div class="mt-1">${statusBadge(item.status)}</div></div>
+          <div><p class="text-[11px] font-semibold uppercase text-slate-500">Date</p><p class="font-medium text-slate-800 mt-0.5">${item.item_date}</p></div>
+          <div><p class="text-[11px] font-semibold uppercase text-slate-500">Location</p><p class="font-medium text-slate-800 mt-0.5">${item.location}</p></div>
+          <div><p class="text-[11px] font-semibold uppercase text-slate-500">${reporterLabel}</p><p class="font-medium text-slate-800 mt-0.5">${item.student_name} (${item.srn})</p></div>
         </div>
       `;
       if (item.type === 'found' && item.returned_to) {
         html += `
-          <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
-            <p class="text-xs font-semibold text-emerald-800 uppercase">Returned To / Drop-off Location</p>
-            <p class="font-medium text-emerald-900 mt-0.5">${item.returned_to}</p>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-bold text-emerald-800 uppercase tracking-wide">Returned To / Drop-off Location</p>
+            <p class="font-semibold text-emerald-900 mt-0.5">${item.returned_to}</p>
           </div>
         `;
       }
-      html += `<div><p class="text-xs text-slate-500 uppercase font-semibold">Description</p><p class="mt-1 text-slate-700">${item.description}</p></div>`;
+      html += `<div><p class="text-[11px] text-slate-500 uppercase font-bold tracking-wide">Description</p><p class="mt-1 text-slate-700 leading-relaxed">${item.description}</p></div>`;
       if (item.claim_details) {
         html += `
-          <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 space-y-1">
-            <p class="text-xs font-semibold text-blue-800 uppercase">Claim Verification</p>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 space-y-1 text-slate-700">
+            <p class="text-[11px] font-bold text-blue-800 uppercase tracking-wide">Claim Verification</p>
             <p><strong>Claimed By:</strong> ${item.claim_details.claimer_name} (${item.claim_details.claimer_srn})</p>
             <p><strong>Claimed On:</strong> ${item.claim_details.claimed_at}</p>
             ${item.claim_details.returned_to ? `<p><strong>Returned / Handed Over At:</strong> ${item.claim_details.returned_to}</p>` : ''}
@@ -562,36 +1041,52 @@
       }
       document.getElementById('modal-det-body').innerHTML = html;
       const claimBtn = document.getElementById('modal-det-claim-btn');
-      if (item.status === 'Claimed') {
+      if (item.status === 'Claimed' || item.is_sample) {
         claimBtn.classList.add('hidden');
       } else {
         claimBtn.classList.remove('hidden');
-        claimBtn.onclick = () => {
-          closeModal('details-modal');
-          openClaimModal(item.id);
-        };
+        claimBtn.onclick = () => { closeModal('details-modal'); openClaimModal(item.id); };
       }
       document.getElementById('details-modal').classList.remove('hidden');
     }
 
     function openClaimModal(id) {
       const item = findItemById(id);
-      if (!item || item.status === 'Claimed') return;
+      if (!item || item.status === 'Claimed' || item.is_sample) return;
       document.getElementById('claim-item-id').value = item.id;
       document.getElementById('claim-item-summary').innerHTML = `Claiming <strong>${item.id} (${item.name})</strong> — ${item.category} at ${item.location}`;
-      document.getElementById('claim-name').value = '';
-      document.getElementById('claim-srn').value = '';
+      document.getElementById('claim-name').value = state.profile?.full_name || '';
+      document.getElementById('claim-srn').value = state.profile?.srn || '';
       document.getElementById('claim-proof').value = '';
       document.getElementById('claim-returned-to').value = item.returned_to || '';
       document.getElementById('claim-srn-err').classList.add('hidden');
       document.getElementById('claim-modal').classList.remove('hidden');
     }
 
+    function openClearModal() {
+      document.getElementById('clear-confirm-input').value = '';
+      document.getElementById('clear-confirm-err').classList.add('hidden');
+      document.getElementById('clear-modal').classList.remove('hidden');
+    }
+
+    async function confirmClearMainData() {
+      const val = document.getElementById('clear-confirm-input').value.trim();
+      if (val !== 'CONFIRM CLEAR') {
+        document.getElementById('clear-confirm-err').classList.remove('hidden');
+        return;
+      }
+      const ok = await clearAllMainItems();
+      if (ok) {
+        closeModal('clear-modal');
+        showToast('All main records cleared.');
+      }
+    }
+
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
     }
 
-    document.getElementById('form-lost').addEventListener('submit', (e) => {
+    document.getElementById('form-lost').addEventListener('submit', async (e) => {
       e.preventDefault();
       const srn = document.getElementById('lost-srn').value.trim().toUpperCase();
       if (!SRN_REGEX.test(srn)) {
@@ -600,26 +1095,28 @@
       }
       document.getElementById('lost-srn-err').classList.add('hidden');
       const item = {
-        id: nextId(db.lost, 'L'),
+        id: nextId('lost'),
         type: 'lost',
         student_name: document.getElementById('lost-student').value.trim(),
         srn,
         name: document.getElementById('lost-name').value.trim(),
         category: document.getElementById('lost-category').value,
         location: document.getElementById('lost-location').value.trim(),
-        date: formatDisplayDate(document.getElementById('lost-date').value),
+        returned_to: null,
+        item_date: formatDisplayDate(document.getElementById('lost-date').value),
         description: document.getElementById('lost-desc').value.trim(),
         status: 'Pending',
         claim_details: null
       };
-      db.lost.unshift(item);
-      saveData(db);
-      e.target.reset();
-      showToast(`Lost item reported! ID: ${item.id}`);
-      switchTab('dashboard');
+      if (await saveNewItem(item)) {
+        e.target.reset();
+        prefillFormsFromProfile();
+        showToast(`Lost item reported! ID: ${item.id}`);
+        switchTab('dashboard');
+      }
     });
 
-    document.getElementById('form-found').addEventListener('submit', (e) => {
+    document.getElementById('form-found').addEventListener('submit', async (e) => {
       e.preventDefault();
       const srn = document.getElementById('found-srn').value.trim().toUpperCase();
       if (!SRN_REGEX.test(srn)) {
@@ -630,7 +1127,7 @@
       const retSelect = document.getElementById('found-returned-to').value;
       const returned_to = retSelect === 'Other' ? document.getElementById('found-returned-other').value.trim() : retSelect;
       const item = {
-        id: nextId(db.found, 'F'),
+        id: nextId('found'),
         type: 'found',
         student_name: document.getElementById('found-student').value.trim(),
         srn,
@@ -638,20 +1135,21 @@
         category: document.getElementById('found-category').value,
         location: document.getElementById('found-location').value.trim(),
         returned_to,
-        date: formatDisplayDate(document.getElementById('found-date').value),
+        item_date: formatDisplayDate(document.getElementById('found-date').value),
         description: document.getElementById('found-desc').value.trim(),
         status: 'Available',
         claim_details: null
       };
-      db.found.unshift(item);
-      saveData(db);
-      e.target.reset();
-      document.getElementById('found-returned-other').classList.add('hidden');
-      showToast(`Found item reported! ID: ${item.id}`);
-      switchTab('dashboard');
+      if (await saveNewItem(item)) {
+        e.target.reset();
+        prefillFormsFromProfile();
+        document.getElementById('found-returned-other').classList.add('hidden');
+        showToast(`Found item reported! ID: ${item.id}`);
+        switchTab('dashboard');
+      }
     });
 
-    document.getElementById('form-claim').addEventListener('submit', (e) => {
+    document.getElementById('form-claim').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('claim-item-id').value;
       const claimer_srn = document.getElementById('claim-srn').value.trim().toUpperCase();
@@ -668,27 +1166,18 @@
         proof: document.getElementById('claim-proof').value.trim(),
         claimed_at: new Date().toLocaleString()
       };
-      item.status = 'Claimed';
-      item.claim_details = claim_details;
-
-      if (item.type === 'found') {
-        db.lost.forEach(lost => {
-          if (lost.srn.toUpperCase() === claimer_srn && lost.status === 'Pending' && lost.category === item.category) {
-            lost.status = 'Claimed';
-            lost.claim_details = { ...claim_details, matched_found_id: item.id };
-          }
-        });
+      if (await updateItemClaim(item, claim_details)) {
+        closeModal('claim-modal');
+        showToast(`${item.id} marked as Claimed!`);
       }
-      saveData(db);
-      closeModal('claim-modal');
-      showToast(`${item.id} marked as Claimed!`);
-      renderAll();
     });
 
-    function getMatchPairs() {
+    function getMatchPairs(items) {
+      const lostList = items.filter(i => i.type === 'lost');
+      const foundList = items.filter(i => i.type === 'found');
       const pairs = [];
-      db.lost.forEach(lost => {
-        db.found.forEach(found => {
+      lostList.forEach(lost => {
+        foundList.forEach(found => {
           const { score, reasons } = computeMatchScore(lost, found);
           if (score >= 35) pairs.push({ score, lost, found, reasons });
         });
@@ -696,108 +1185,137 @@
       return pairs.sort((a, b) => b.score - a.score);
     }
 
-    function renderAll() {
-      const pendingLost = db.lost.filter(i => i.status === 'Pending').length;
-      const availableFound = db.found.filter(i => i.status === 'Available').length;
-      const claimedCount = [...db.lost, ...db.found].filter(i => i.status === 'Claimed').length;
-      const pairs = getMatchPairs();
+    function emptyRow(colspan, message) {
+      return `
+        <tr>
+          <td colspan="${colspan}" class="px-6 py-10 text-center">
+            <p class="text-sm font-semibold text-slate-600">${message}</p>
+            <p class="text-xs text-slate-400 mt-1">Toggle <strong>All</strong> or <strong>Show Sample Preview</strong> to inspect demo records without affecting Main data.</p>
+          </td>
+        </tr>
+      `;
+    }
 
-      document.getElementById('stat-lost').textContent = db.lost.length;
-      document.getElementById('stat-lost-sub').textContent = `${pendingLost} pending`;
-      document.getElementById('stat-found').textContent = db.found.length;
-      document.getElementById('stat-found-sub').textContent = `${availableFound} available`;
+    function renderAll() {
+      // Update scope toggle buttons
+      document.querySelectorAll('.scope-btn').forEach(btn => {
+        const active = btn.dataset.scope === state.dataScope;
+        btn.className = active
+          ? 'scope-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#0b1f3a] shadow-sm transition'
+          : 'scope-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition';
+      });
+      document.getElementById('btn-toggle-samples').textContent =
+        state.dataScope === 'main' ? 'Show Sample Preview' : 'Hide Sample Preview';
+
+      const scopedItems = getScopedItems();
+      const lostItems = scopedItems.filter(i => i.type === 'lost');
+      const foundItems = scopedItems.filter(i => i.type === 'found');
+      const claimedCount = scopedItems.filter(i => i.status === 'Claimed').length;
+      const pairs = getMatchPairs(scopedItems);
+
+      document.getElementById('stat-lost').textContent = lostItems.length;
+      document.getElementById('stat-lost-sub').textContent = `${lostItems.filter(i => i.status === 'Pending').length} pending`;
+      document.getElementById('stat-found').textContent = foundItems.length;
+      document.getElementById('stat-found-sub').textContent = `${foundItems.filter(i => i.status === 'Available').length} available`;
       document.getElementById('stat-claimed').textContent = claimedCount;
       document.getElementById('stat-matches').textContent = pairs.length;
 
-      const combined = [...db.lost, ...db.found];
-      const recentTbody = document.getElementById('recent-tbody');
-      recentTbody.innerHTML = combined.slice(0, 8).map(item => `
-        <tr onclick="openDetailsModal('${item.id}')" class="hover:bg-slate-50 cursor-pointer transition">
-          <td class="px-4 py-3 font-semibold text-xs ${item.type === 'lost' ? 'text-amber-700' : 'text-emerald-700'}">${item.type.toUpperCase()}</td>
-          <td class="px-4 py-3 font-mono text-xs">${item.id}</td>
-          <td class="px-4 py-3 font-medium text-[#0f2744]">${item.name}</td>
-          <td class="px-4 py-3 text-slate-600">${item.location}</td>
-          <td class="px-4 py-3">${statusBadge(item.status)}</td>
-          <td class="px-4 py-3 text-right space-x-1">
-            <button onclick="event.stopPropagation(); openDetailsModal('${item.id}')" class="px-2.5 py-1 rounded text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">Details</button>
-            ${item.status !== 'Claimed' ? `<button onclick="event.stopPropagation(); openClaimModal('${item.id}')" class="px-2.5 py-1 rounded text-xs font-medium bg-[#2563eb] hover:bg-blue-700 text-white">Claim</button>` : ''}
+      const badge = document.getElementById('nav-match-badge');
+      if (pairs.length > 0) {
+        badge.textContent = pairs.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      document.getElementById('recent-tbody').innerHTML = scopedItems.slice(0, 8).map(item => `
+        <tr onclick="openDetailsModal('${item.id}')" class="hover:bg-slate-50/90 cursor-pointer transition">
+          <td class="px-5 py-3.5">${typePill(item.type)}</td>
+          <td class="px-4 py-3.5">${sourcePill(item.is_sample)}</td>
+          <td class="px-4 py-3.5 font-mono text-xs text-slate-500">${item.id}</td>
+          <td class="px-4 py-3.5 font-semibold text-[#0b1f3a]">${item.name}</td>
+          <td class="px-4 py-3.5 text-slate-600">${item.location}</td>
+          <td class="px-4 py-3.5">${statusBadge(item.status)}</td>
+          <td class="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+            <button onclick="event.stopPropagation(); openDetailsModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Details</button>
+            ${item.status !== 'Claimed' && !item.is_sample ? `<button onclick="event.stopPropagation(); openClaimModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Claim</button>` : ''}
           </td>
         </tr>
-      `).join('') || '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No records yet.</td></tr>';
+      `).join('') || emptyRow(7, 'No main records reported yet.');
 
       renderBrowse();
 
-      const matchContainer = document.getElementById('matches-container');
-      matchContainer.innerHTML = pairs.map(p => `
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-          <div class="flex items-center justify-between mb-3">
-            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">${p.score}% Match</span>
-            <span class="text-xs text-slate-500">${p.reasons.join(' • ')}</span>
+      document.getElementById('matches-container').innerHTML = pairs.map(p => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 hover:shadow-md transition">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">${p.score}% Match</span>
+            <span class="text-xs text-slate-500 font-medium">${p.reasons.join(' • ')}</span>
           </div>
-          <div class="grid sm:grid-cols-2 gap-3">
-            <div onclick="openDetailsModal('${p.lost.id}')" class="p-3 rounded-lg border border-amber-200 bg-amber-50/50 hover:bg-amber-50 cursor-pointer transition">
-              <p class="text-xs font-semibold text-amber-700">LOST • ${p.lost.id}</p>
-              <p class="font-bold text-[#0f2744] mt-0.5">${p.lost.name}</p>
-              <p class="text-xs text-slate-600 mt-1">${p.lost.location} &bull; ${p.lost.date}</p>
+          <div class="grid sm:grid-cols-2 gap-3.5">
+            <div onclick="openDetailsModal('${p.lost.id}')" class="p-4 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-50 cursor-pointer transition">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Lost &bull; ${p.lost.id}</span>
+                ${sourcePill(p.lost.is_sample)}
+              </div>
+              <p class="font-bold text-[#0b1f3a] mt-1.5">${p.lost.name}</p>
+              <p class="text-xs text-slate-600 mt-1">${p.lost.location} &bull; ${p.lost.item_date}</p>
             </div>
-            <div onclick="openDetailsModal('${p.found.id}')" class="p-3 rounded-lg border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 cursor-pointer transition">
-              <p class="text-xs font-semibold text-emerald-700">FOUND • ${p.found.id}</p>
-              <p class="font-bold text-[#0f2744] mt-0.5">${p.found.name}</p>
+            <div onclick="openDetailsModal('${p.found.id}')" class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 cursor-pointer transition">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Found &bull; ${p.found.id}</span>
+                ${sourcePill(p.found.is_sample)}
+              </div>
+              <p class="font-bold text-[#0b1f3a] mt-1.5">${p.found.name}</p>
               <p class="text-xs text-slate-600 mt-1">${p.found.location} &bull; ${p.found.returned_to || 'N/A'}</p>
             </div>
           </div>
         </div>
-      `).join('') || '<div class="bg-white rounded-xl p-6 text-center text-sm text-slate-500 border border-slate-200">No candidate matches found yet.</div>';
+      `).join('') || '<div class="bg-white rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200/80">No candidate matches found in the selected view.</div>';
     }
 
     function renderBrowse() {
       const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const sourceFilter = document.getElementById('filter-source').value;
       const typeFilter = document.getElementById('filter-type').value;
       const statusFilter = document.getElementById('filter-status').value;
 
-      let items = [...db.lost, ...db.found];
+      let items = getScopedItems(sourceFilter);
       if (typeFilter !== 'all') items = items.filter(i => i.type === typeFilter);
       if (statusFilter !== 'all') items = items.filter(i => i.status === statusFilter);
       if (q) {
         items = items.filter(i =>
-          [i.id, i.name, i.category, i.location, i.returned_to || '', i.description, i.status]
+          [i.id, i.name, i.category, i.location, i.returned_to || '', i.description, i.status, i.is_sample ? 'sample' : 'main']
             .some(v => String(v).toLowerCase().includes(q))
         );
       }
 
-      const tbody = document.getElementById('browse-tbody');
-      tbody.innerHTML = items.map(item => `
-        <tr onclick="openDetailsModal('${item.id}')" class="hover:bg-slate-50 cursor-pointer transition">
-          <td class="px-4 py-3 font-semibold text-xs ${item.type === 'lost' ? 'text-amber-700' : 'text-emerald-700'}">${item.type.toUpperCase()}</td>
-          <td class="px-4 py-3 font-mono text-xs">${item.id}</td>
-          <td class="px-4 py-3 font-medium text-[#0f2744]">${item.name}</td>
-          <td class="px-4 py-3 text-slate-600 text-xs">${item.category}</td>
-          <td class="px-4 py-3">
+      document.getElementById('browse-tbody').innerHTML = items.map(item => `
+        <tr onclick="openDetailsModal('${item.id}')" class="hover:bg-slate-50/90 cursor-pointer transition">
+          <td class="px-5 py-3.5">${typePill(item.type)}</td>
+          <td class="px-4 py-3.5">${sourcePill(item.is_sample)}</td>
+          <td class="px-4 py-3.5 font-mono text-xs text-slate-500">${item.id}</td>
+          <td class="px-4 py-3.5 font-semibold text-[#0b1f3a]">${item.name}</td>
+          <td class="px-4 py-3.5 text-slate-600 text-xs">${item.category}</td>
+          <td class="px-4 py-3.5">
             <div class="text-slate-700">${item.location}</div>
             ${item.type === 'found' && item.returned_to ? `<div class="text-[11px] text-emerald-700 font-medium mt-0.5">Returned to: ${item.returned_to}</div>` : ''}
           </td>
-          <td class="px-4 py-3">${statusBadge(item.status)}</td>
-          <td class="px-4 py-3 text-right space-x-1">
-            <button onclick="event.stopPropagation(); openDetailsModal('${item.id}')" class="px-2.5 py-1 rounded text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">Details</button>
-            ${item.status !== 'Claimed' ? `<button onclick="event.stopPropagation(); openClaimModal('${item.id}')" class="px-2.5 py-1 rounded text-xs font-medium bg-[#2563eb] hover:bg-blue-700 text-white">Claim</button>` : ''}
+          <td class="px-4 py-3.5">${statusBadge(item.status)}</td>
+          <td class="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+            <button onclick="event.stopPropagation(); openDetailsModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Details</button>
+            ${item.status !== 'Claimed' && !item.is_sample ? `<button onclick="event.stopPropagation(); openClaimModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Claim</button>` : ''}
           </td>
         </tr>
-      `).join('') || '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">No matching items found.</td></tr>';
+      `).join('') || emptyRow(8, 'No matching items found.');
     }
 
+    document.getElementById('filter-source').addEventListener('change', (e) => setDataScope(e.target.value));
     ['search-input', 'filter-type', 'filter-status'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderBrowse);
       document.getElementById(id).addEventListener('change', renderBrowse);
     });
 
-    function resetSampleData() {
-      db = getSeedData();
-      saveData(db);
-      showToast('Sample data reset.');
-      renderAll();
-    }
-
-    renderAll();
+    initAuth();
   </script>
 </body>
 </html>
