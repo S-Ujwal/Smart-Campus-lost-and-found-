@@ -32,44 +32,44 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Premium PES editorial interface */
-    :root { --premium-ink:#10243d; --premium-gold:#b99756; --premium-ivory:#f7f5ef; --premium-line:#e7e1d5; }
-    body { background:var(--premium-ivory) !important; color:#263448; }
-    .glass-nav { background:rgba(16,36,61,.97) !important; border-bottom:1px solid rgba(185,151,86,.35) !important; box-shadow:0 8px 30px rgba(16,36,61,.10) !important; }
-    header .max-w-6xl { max-width:1320px; }
-    main.max-w-6xl { max-width:1320px; }
-    header h1 { letter-spacing:-.035em !important; }
-    header .w-10.h-10 { border-radius:13px !important; background:linear-gradient(145deg,#d9bd7b,#a98743) !important; box-shadow:0 5px 15px rgba(185,151,86,.22) !important; }
-    .tab-btn { border-radius:10px !important; color:#d9e1ec !important; }
-    .tab-btn:hover { background:rgba(255,255,255,.09) !important; }
-    .tab-btn.active, .tab-btn.bg-white\/10 { background:rgba(185,151,86,.20) !important; color:#f1d69a !important; border:1px solid rgba(185,151,86,.35) !important; }
-    .tab-panel { animation:premiumReveal .28s ease-out; }
-    @keyframes premiumReveal { from {opacity:0; transform:translateY(8px)} to {opacity:1;transform:translateY(0)} }
-    main .bg-white { border-color:var(--premium-line) !important; box-shadow:0 3px 16px rgba(16,36,61,.035) !important; }
-    main .rounded-2xl { border-radius:19px !important; }
-    main input, main select, main textarea { border-color:#ddd7cb !important; border-radius:11px !important; }
-    main input:focus, main select:focus, main textarea:focus { border-color:#b99756 !important; box-shadow:0 0 0 3px rgba(185,151,86,.13) !important; }
-    main button { transition:transform .16s ease, box-shadow .16s ease, background .16s ease; }
-    main button:hover { transform:translateY(-1px); }
-    #tab-dashboard > .relative.overflow-hidden { background:linear-gradient(120deg,#10243d 0%,#193858 58%,#304b68 100%) !important; border:1px solid rgba(185,151,86,.28) !important; box-shadow:0 16px 35px rgba(16,36,61,.13) !important; }
-    #tab-dashboard h2, #tab-browse h2 { letter-spacing:-.045em; }
-    #tab-dashboard .grid.grid-cols-2 > div { background:linear-gradient(180deg,#fff 0%,#fcfbf8 100%) !important; }
-    #tab-dashboard .grid.grid-cols-2 > div p.text-3xl { letter-spacing:-.04em; }
-    #tab-dashboard table thead, #tab-browse table thead { background:#f5f2eb !important; }
-    #tab-dashboard th, #tab-browse th { color:#81745d !important; }
-    #tab-report-lost > div, #tab-report-found > div { box-shadow:0 12px 34px rgba(16,36,61,.06) !important; }
-    #tab-report-lost > div > div:first-child { background:linear-gradient(120deg,#10243d,#294663) !important; }
-    #tab-report-found > div > div:first-child { background:linear-gradient(120deg,#315d51,#487866) !important; }
-    #toast { background:#10243d !important; border-color:rgba(185,151,86,.35) !important; }
-    .premium-card { position:relative; overflow:hidden; border:1px solid #e7e1d5; background:linear-gradient(180deg,#fff 0%,#fdfcf9 100%); border-radius:20px; padding:19px; box-shadow:0 5px 20px rgba(16,36,61,.045); transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
-    .premium-card:hover { transform:translateY(-3px); border-color:#cdb783; box-shadow:0 14px 30px rgba(16,36,61,.09); }
-    .premium-card:before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:var(--premium-gold); opacity:.85; }
-    .premium-card .premium-item-title { color:#10243d; font-weight:750; letter-spacing:-.025em; }
-    .premium-card .premium-meta-label { color:#92846c; text-transform:uppercase; letter-spacing:.09em; font-size:9px; font-weight:800; }
-    .premium-card .premium-meta-value { color:#39485a; font-size:12px; font-weight:600; margin-top:3px; }
-    .premium-card .premium-divider { height:1px; background:#eee8dd; margin:14px 0; }
+    /* Item Depot-inspired campus portal: clean, practical, restrained */
+    :root { --portal-blue:#245b9e; --portal-ink:#243447; --portal-bg:#f4f6f8; --portal-line:#dce3ea; }
+    body { background:var(--portal-bg) !important; color:var(--portal-ink); }
+    .glass-nav { background:#fff !important; color:#243447 !important; backdrop-filter:none !important; border-bottom:1px solid var(--portal-line) !important; box-shadow:0 1px 4px rgba(24,45,70,.05) !important; }
+    header .max-w-6xl, main.max-w-6xl { max-width:1240px; }
+    header h1 { color:#243447 !important; letter-spacing:-.02em !important; }
+    header p { color:#66778a !important; }
+    header .w-10.h-10 { border-radius:8px !important; background:#245b9e !important; color:#fff !important; box-shadow:none !important; ring:0 !important; }
+    #mode-pill { background:#eef4fb !important; color:#245b9e !important; }
+    .tab-btn { color:#506176 !important; border-radius:7px !important; }
+    .tab-btn:hover { background:#eef3f8 !important; }
+    .tab-btn.active, .tab-btn.bg-white\/10 { background:#e8f0fa !important; color:#245b9e !important; border:1px solid #d2e1f2 !important; }
+    .tab-panel { animation:portalFade .16s ease-out; }
+    @keyframes portalFade { from {opacity:.5} to {opacity:1} }
+    main .bg-white { border-color:var(--portal-line) !important; box-shadow:0 1px 3px rgba(24,45,70,.045) !important; }
+    main .rounded-2xl { border-radius:12px !important; }
+    main input, main select, main textarea { border-color:#cfd8e2 !important; border-radius:8px !important; }
+    main input:focus, main select:focus, main textarea:focus { border-color:#6b9bd0 !important; box-shadow:0 0 0 2px rgba(36,91,158,.10) !important; }
+    main button { transition:background .12s ease,border-color .12s ease; }
+    main button:hover { transform:none !important; }
+    #tab-dashboard > .relative.overflow-hidden { background:#245b9e !important; border:0 !important; box-shadow:none !important; }
+    #tab-dashboard h2, #tab-browse h2 { letter-spacing:-.025em; }
+    #tab-dashboard .grid.grid-cols-2 > div { background:#fff !important; }
+    #tab-dashboard table thead, #tab-browse table thead { background:#edf2f7 !important; }
+    #tab-dashboard th, #tab-browse th { color:#53677d !important; }
+    #tab-report-lost > div, #tab-report-found > div { box-shadow:0 1px 4px rgba(24,45,70,.06) !important; }
+    #tab-report-lost > div > div:first-child { background:#245b9e !important; }
+    #tab-report-found > div > div:first-child { background:#39785f !important; }
+    #toast { background:#243447 !important; border-color:#dce3ea !important; }
+    .premium-card { position:relative; border:1px solid #dce3ea; background:#fff; border-radius:12px; padding:17px; box-shadow:0 1px 3px rgba(24,45,70,.04); transition:border-color .12s ease,box-shadow .12s ease; }
+    .premium-card:hover { transform:none; border-color:#a9c4e2; box-shadow:0 3px 9px rgba(24,45,70,.07); }
+    .premium-card:before { display:none; }
+    .premium-card .premium-item-title { color:#243447; font-weight:700; letter-spacing:-.01em; }
+    .premium-card .premium-meta-label { color:#6b7d90; text-transform:none; letter-spacing:0; font-size:11px; font-weight:600; }
+    .premium-card .premium-meta-value { color:#34495e; font-size:13px; font-weight:500; margin-top:3px; }
+    .premium-card .premium-divider { height:1px; background:#e8edf2; margin:12px 0; }
     .premium-card .premium-actions { display:flex; flex-wrap:wrap; gap:7px; }
-    @media(max-width:640px) { .premium-card { padding:16px; } header h1 { font-size:14px !important; } }
+    @media(max-width:640px) { .premium-card { padding:14px; } header h1 { font-size:14px !important; } }
 
   </style>
 </head>
@@ -368,19 +368,19 @@
     <section id="tab-browse" class="tab-panel fade-in hidden space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 px-1">
         <div>
-          <p class="text-[10px] font-extrabold uppercase tracking-[.22em] text-[#b99756]">PES • Campus Recovery</p>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#10243d] mt-1">Browse belongings</h2>
-          <p class="text-sm text-slate-500 mt-1">A thoughtful way to reunite people with what matters.</p>
+          <p class="text-xs font-semibold text-[#64778b]">PES UNIVERSITY · LOST & FOUND</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-[#243447] mt-1">Lost &amp; found items</h2>
+          <p class="text-sm text-slate-500 mt-1">Browse campus listings or report an item.</p>
         </div>
         <div class="flex gap-2">
-          <button onclick="switchTab('report-lost')" class="px-4 py-2.5 rounded-xl bg-[#10243d] text-white text-xs font-bold">Report lost</button>
-          <button onclick="switchTab('report-found')" class="px-4 py-2.5 rounded-xl bg-[#e8dfcb] text-[#10243d] text-xs font-bold border border-[#d9c79e]">Report found</button>
+          <button onclick="switchTab('report-lost')" class="px-4 py-2.5 rounded-lg bg-[#245b9e] text-white text-xs font-semibold">Report lost</button>
+          <button onclick="switchTab('report-found')" class="px-4 py-2.5 rounded-lg bg-white text-[#245b9e] text-xs font-semibold border border-[#cbd8e6]">Report found</button>
         </div>
       </div>
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 space-y-3">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
         <div class="relative">
           <svg class="w-4 h-4 text-[#a18d68] absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
-          <input type="text" id="search-input" placeholder="Search by item, category, location or ID..." class="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-3 text-sm bg-[#faf9f6] focus:bg-white outline-none transition" />
+          <input type="text" id="search-input" placeholder="Search item name, category, location or ID" class="w-full rounded-lg border border-slate-300 pl-10 pr-3.5 py-3 text-sm bg-white focus:bg-white outline-none transition" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <select id="filter-source" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none"><option value="main">Main Items Only</option><option value="all">All (Main + Sample)</option><option value="sample">Sample Only</option></select>
@@ -388,7 +388,7 @@
           <select id="filter-status" class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white outline-none"><option value="all">All Statuses</option><option value="Pending">Pending</option><option value="Available">Available</option><option value="Claimed">Claimed</option></select>
         </div>
       </div>
-      <div class="flex items-center justify-between px-1"><h3 class="text-sm font-extrabold text-[#10243d]">Item directory</h3><span id="browse-results-count" class="text-xs font-semibold text-[#958368]">Items</span></div>
+      <div class="flex items-center justify-between px-1"><h3 class="text-sm font-bold text-[#243447]">Listings</h3><span id="browse-results-count" class="text-xs font-semibold text-[#958368]">Items</span></div>
       <div id="browse-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
     </section>
 
@@ -1308,7 +1308,7 @@
               <h3 class="premium-item-title text-base sm:text-lg break-words">${item.name}</h3>
               <p class="text-[10px] font-mono text-[#9a8c74] mt-1">${item.id}</p>
             </div>
-            <div class="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center border border-[#e8dfcb] bg-[#f5f0e5] text-[#9d7c3d]">
+            <div class="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center border border-[#dce3ea] bg-[#f0f4f8] text-[#55718e]">
               ${item.type === 'lost' ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>' : '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'}
             </div>
           </div>
@@ -1320,12 +1320,12 @@
           </div>
           <div class="premium-divider"></div>
           <div class="premium-actions" onclick="event.stopPropagation()">
-            <button onclick="openDetailsModal('${item.id}')" class="px-3 py-2 rounded-lg text-xs font-bold bg-[#f2eee5] text-[#10243d] border border-[#e6dcc8] hover:bg-[#e9dfcc]">View details</button>
+            <button onclick="openDetailsModal('${item.id}')" class="px-3 py-2 rounded-md text-xs font-semibold bg-white text-[#245b9e] border border-[#d3dfeb] hover:bg-[#f0f5fa]">View details</button>
             ${adminItemActions(item)}
-            ${item.status !== 'Claimed' && !item.is_sample ? `<button onclick="openClaimModal('${item.id}')" class="px-3 py-2 rounded-lg text-xs font-bold bg-[#10243d] hover:bg-[#203e5d] text-white">Claim item</button>` : ''}
+            ${item.status !== 'Claimed' && !item.is_sample ? `<button onclick="openClaimModal('${item.id}')" class="px-3 py-2 rounded-md text-xs font-semibold bg-[#245b9e] hover:bg-[#1d4c85] text-white">Claim item</button>` : ''}
           </div>
         </article>
-      `).join('') || `<div class="col-span-full bg-white rounded-2xl border border-[#e7e1d5] p-10 text-center"><div class="w-12 h-12 rounded-2xl bg-[#f3eee3] text-[#b99756] mx-auto flex items-center justify-center mb-3"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg></div><p class="font-bold text-[#10243d]">No matching records</p><p class="text-sm text-slate-500 mt-1">Try adjusting your search or filters.</p></div>`;
+      `).join('') || `<div class="col-span-full bg-white rounded-xl border border-[#dce3ea] p-10 text-center"><div class="w-12 h-12 rounded-xl bg-[#eef4fb] text-[#245b9e] mx-auto flex items-center justify-center mb-3"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg></div><p class="font-semibold text-[#243447]">No matching records</p><p class="text-sm text-slate-500 mt-1">Try adjusting your search or filters.</p></div>`;
     }
 
     function renderAdminUsers() {
