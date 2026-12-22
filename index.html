@@ -15,12 +15,7 @@
         extend: {
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
-            pes: {
-              navy: '#0b1f3a',
-              navyLight: '#132f55',
-              blue: '#2563eb',
-              amber: '#f59e0b',
-            }
+            pes: { navy: '#0b1f3a', navyLight: '#132f55', blue: '#2563eb', amber: '#f59e0b' }
           }
         }
       }
@@ -58,7 +53,6 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <!-- Auth Status / Buttons -->
           <div id="auth-guest-actions" class="flex items-center gap-2">
             <button onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
               Sign In
@@ -90,6 +84,9 @@
           Possible Matches
           <span id="nav-match-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-[#0b1f3a]">0</span>
         </button>
+        <button id="nav-admin-users-tab" data-tab="admin-users" class="tab-btn hidden whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">
+          Users &amp; Items
+        </button>
       </nav>
     </div>
   </header>
@@ -97,7 +94,6 @@
   <!-- Main Content -->
   <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full">
 
-    <!-- Toast Notification -->
     <div id="toast" class="hidden fixed bottom-5 right-5 z-50 flex items-center gap-2.5 bg-[#0b1f3a] text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium border border-white/10">
       <span class="w-2 h-2 rounded-full bg-amber-400"></span>
       <span id="toast-msg"></span>
@@ -105,7 +101,6 @@
 
     <!-- DASHBOARD -->
     <section id="tab-dashboard" class="tab-panel fade-in space-y-6">
-      <!-- Hero Banner -->
       <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b1f3a] via-[#123058] to-[#1e40af] text-white p-6 sm:p-8 shadow-md">
         <div class="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-amber-400/15 blur-2xl pointer-events-none"></div>
         <div class="absolute right-8 bottom-0 w-40 h-40 rounded-full bg-blue-400/15 blur-2xl pointer-events-none"></div>
@@ -128,7 +123,6 @@
         </div>
       </div>
 
-      <!-- KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
           <div class="flex items-center justify-between">
@@ -175,7 +169,6 @@
         </div>
       </div>
 
-      <!-- Recent Activity with Isolated Sample Toggle -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -394,6 +387,20 @@
       </div>
       <div id="matches-container" class="space-y-4"></div>
     </section>
+
+    <!-- ADMIN: USERS & ITEMS -->
+    <section id="tab-admin-users" class="tab-panel fade-in hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-[#0b1f3a]">Users &amp; Reported Items</h2>
+          <p class="text-xs text-slate-500 mt-1">Admin directory of registered profiles and every main item linked to each account.</p>
+        </div>
+        <button onclick="loadAdminUsers()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0b1f3a] hover:bg-[#173866] text-white transition self-start">
+          Refresh Directory
+        </button>
+      </div>
+      <div id="admin-users-container" class="space-y-4"></div>
+    </section>
   </main>
 
   <!-- Footer -->
@@ -404,14 +411,11 @@
         <button id="btn-toggle-samples" onclick="toggleSampleVisibility()" class="px-3 py-1.5 rounded-lg border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 font-semibold transition">
           Show Sample Preview
         </button>
-        <button id="btn-clear-all" onclick="openClearModal()" class="hidden px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 font-semibold transition">
-          Clear Main Data (Admin)
-        </button>
       </div>
     </div>
   </footer>
 
-  <!-- AUTH MODAL (Sign In / Sign Up) -->
+  <!-- AUTH MODAL -->
   <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden fade-in">
       <div class="bg-[#0b1f3a] text-white px-6 py-4 flex items-center justify-between">
@@ -441,15 +445,11 @@
           <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Password *</label>
           <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:ring-2 focus:ring-blue-500" />
           <div id="forgot-password-wrapper" class="text-right mt-1">
-            <button type="button" onclick="forgotPassword()" class="text-xs text-blue-600 hover:underline">
-              Forgot password?
-            </button>
+            <button type="button" onclick="forgotPassword()" class="text-xs text-blue-600 hover:underline">Forgot password?</button>
           </div>
         </div>
         <p id="auth-error" class="text-xs text-red-600 hidden"></p>
-        <button type="submit" id="auth-submit-btn" class="w-full bg-[#0b1f3a] hover:bg-[#173866] text-white font-semibold py-2.5 rounded-xl transition shadow-sm">
-          Sign In
-        </button>
+        <button type="submit" id="auth-submit-btn" class="w-full bg-[#0b1f3a] hover:bg-[#173866] text-white font-semibold py-2.5 rounded-xl transition shadow-sm">Sign In</button>
         <div class="text-center text-xs text-slate-500 pt-1">
           <span id="auth-switch-text">Don't have an account?</span>
           <button type="button" id="auth-switch-btn" onclick="toggleAuthMode()" class="text-blue-600 font-semibold hover:underline ml-1">Sign Up</button>
@@ -473,6 +473,64 @@
         <button onclick="closeModal('details-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-200 transition">Close</button>
         <button id="modal-det-claim-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">Claim Item</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ADMIN EDIT ITEM MODAL -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden fade-in">
+      <div class="bg-[#0b1f3a] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">Edit Item (Admin)</h3>
+          <p id="edit-item-id-label" class="text-xs text-slate-300 font-mono"></p>
+        </div>
+        <button onclick="closeModal('edit-modal')" class="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xl leading-none">&times;</button>
+      </div>
+      <form id="form-edit-item" class="p-6 space-y-3.5 text-sm">
+        <input type="hidden" id="edit-item-id" />
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Item Name *</label>
+            <input type="text" id="edit-name" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Category *</label>
+            <select id="edit-category" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 bg-white outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="Electronics">Electronics</option>
+              <option value="Books">Books</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Personal Belongings">Personal Belongings</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Location *</label>
+            <input type="text" id="edit-location" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Status *</label>
+            <select id="edit-status" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 bg-white outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="Pending">Pending</option>
+              <option value="Available">Available</option>
+              <option value="Claimed">Claimed</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Returned To / Drop-off</label>
+          <input type="text" id="edit-returned-to" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Description *</label>
+          <textarea id="edit-desc" rows="3" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('edit-modal')" class="px-4 py-2 rounded-xl text-slate-700 hover:bg-slate-100 font-medium">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 shadow-sm">Save Changes</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -511,30 +569,10 @@
     </div>
   </div>
 
-  <!-- ADMIN CLEAR DATA MODAL (Secured by Supabase RLS, no hardcoded password) -->
-  <div id="clear-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden fade-in p-6 text-center">
-      <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
-      </div>
-      <h3 class="text-lg font-bold text-[#0b1f3a]">Clear Main Records?</h3>
-      <p class="text-xs text-slate-500 mt-1.5">This deletes all <strong>Main</strong> lost/found records (sample preview items stay untouched). Type <span class="font-mono font-bold text-slate-700">CONFIRM CLEAR</span> below to proceed.</p>
-      <input type="text" id="clear-confirm-input" placeholder="CONFIRM CLEAR" class="mt-3 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-center font-mono text-sm outline-none focus:ring-2 focus:ring-red-500" />
-      <p id="clear-confirm-err" class="text-xs text-red-600 mt-1 hidden">Please type CONFIRM CLEAR exactly.</p>
-      <div class="mt-5 flex gap-2 justify-center">
-        <button onclick="closeModal('clear-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancel</button>
-        <button onclick="confirmClearMainData()" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition">Clear Main Data</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    // =========================================================================
-    // SUPABASE CONFIGURATION (Replace with your Project URL & public ANON key)
-    // NEVER put your service_role key in this file!
-    // =========================================================================
     const SUPABASE_URL = 'https://verqlzgetlmdjkqsqxwy.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_gzVkHB1BRgtMxEpIhZAUgA_LUnNnZoP';
+    const PORTAL_URL = 'https://s-ujwal.github.io/Smart-Campus-lost-and-found-/';
     const isSupabaseConfigured =
       SUPABASE_URL.startsWith('http') &&
       SUPABASE_ANON_KEY.length > 20 &&
@@ -548,42 +586,24 @@
     const SRN_REGEX = /^PES\d+UG\d{2}[A-Z]{2,4}\d{3}$/i;
     const STOP_WORDS = new Set(['a','an','the','with','and','or','for','of','in','on','to','item','college','logo','campus','black','blue','red','white']);
 
-    // Isolated Sample Data (never mixed into main storage or DB inserts)
     const SAMPLE_ITEMS = [
-      {
-        id: 'S-L101', type: 'lost', is_sample: true, student_name: 'Rahul', srn: 'PES2UG26CS001',
-        name: 'Blue Water Bottle', category: 'Personal Belongings', location: 'Library',
-        item_date: '03-12-2026', description: 'Blue bottle with PES logo sticker on the cap.',
-        status: 'Pending', returned_to: null, claim_details: null
-      },
-      {
-        id: 'S-L102', type: 'lost', is_sample: true, student_name: 'Karthik', srn: 'PES2UG26EC014',
-        name: 'Scientific Calc.', category: 'Electronics', location: 'Block A',
-        item_date: '04-12-2026', description: 'Casio fx-991ES Plus with initials on the back.',
-        status: 'Pending', returned_to: null, claim_details: null
-      },
-      {
-        id: 'S-L103', type: 'lost', is_sample: true, student_name: 'Sneha', srn: 'PES2UG26CS042',
-        name: 'Notebook', category: 'Books', location: 'Seminar Hall',
-        item_date: '05-12-2026', description: 'Classmate spiral notebook for Python notes.',
-        status: 'Pending', returned_to: null, claim_details: null
-      },
-      {
-        id: 'S-F101', type: 'found', is_sample: true, student_name: 'Ananya', srn: 'PES2UG26CS015',
-        name: 'Blue Bottle', category: 'Personal Belongings', location: 'Library',
-        returned_to: 'Library Front Desk', item_date: '03-12-2026',
-        description: 'Blue bottle with college logo found near reading table.',
-        status: 'Available', claim_details: null
-      }
+      { id: 'S-L101', type: 'lost', is_sample: true, student_name: 'Rahul', srn: 'PES2UG26CS001', name: 'Blue Water Bottle', category: 'Personal Belongings', location: 'Library', item_date: '03-12-2026', description: 'Blue bottle with PES logo sticker on the cap.', status: 'Pending', returned_to: null, claim_details: null },
+      { id: 'S-L102', type: 'lost', is_sample: true, student_name: 'Karthik', srn: 'PES2UG26EC014', name: 'Scientific Calc.', category: 'Electronics', location: 'Block A', item_date: '04-12-2026', description: 'Casio fx-991ES Plus with initials on the back.', status: 'Pending', returned_to: null, claim_details: null },
+      { id: 'S-L103', type: 'lost', is_sample: true, student_name: 'Sneha', srn: 'PES2UG26CS042', name: 'Notebook', category: 'Books', location: 'Seminar Hall', item_date: '05-12-2026', description: 'Classmate spiral notebook for Python notes.', status: 'Pending', returned_to: null, claim_details: null },
+      { id: 'S-F101', type: 'found', is_sample: true, student_name: 'Ananya', srn: 'PES2UG26CS015', name: 'Blue Bottle', category: 'Personal Belongings', location: 'Library', returned_to: 'Library Front Desk', item_date: '03-12-2026', description: 'Blue bottle with college logo found near reading table.', status: 'Available', claim_details: null }
     ];
 
     let state = {
       mainItems: [],
-      dataScope: 'main', // 'main' | 'all' | 'sample'
+      profiles: [],
+      activeTab: 'dashboard',
+      dataScope: 'main',
       user: null,
-      profile: null,     // { id, srn, full_name, role }
-      authMode: 'login', // 'login' | 'signup'
+      profile: null,
+      authMode: 'login',
     };
+
+    const isAdmin = () => Boolean(state.user && state.profile && state.profile.role === 'admin');
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -593,9 +613,6 @@
       window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
-    // -------------------------------------------------------------------------
-    // STORAGE ADAPTER (Supabase when configured, localStorage fallback)
-    // -------------------------------------------------------------------------
     async function loadMainItems() {
       if (supabaseClient) {
         const { data, error } = await supabaseClient
@@ -618,6 +635,31 @@
         }
       }
       renderAll();
+      if (isAdmin() && state.activeTab === 'admin-users') renderAdminUsers();
+    }
+
+    async function loadAdminUsers() {
+      if (!isAdmin()) return;
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient
+          .from('profiles')
+          .select('id, srn, full_name, role')
+          .order('full_name', { ascending: true });
+        if (error) {
+          console.error('Profiles directory error:', error);
+          showToast(`Users error: ${error.message}`);
+          return;
+        }
+        state.profiles = data || [];
+      } else {
+        const map = new Map();
+        state.mainItems.forEach(i => {
+          const key = i.owner_id || i.srn;
+          if (!map.has(key)) map.set(key, { id: key, srn: i.srn, full_name: i.student_name, role: 'student' });
+        });
+        state.profiles = [...map.values()];
+      }
+      renderAdminUsers();
     }
 
     async function saveNewItem(item) {
@@ -634,12 +676,51 @@
         }
         await loadMainItems();
         return true;
-      } else {
-        state.mainItems.unshift({ ...item, is_sample: false });
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(state.mainItems));
-        renderAll();
+      }
+      state.mainItems.unshift({ ...item, owner_id: 'local-user', is_sample: false });
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state.mainItems));
+      renderAll();
+      return true;
+    }
+
+    async function updateItemFields(itemId, updates) {
+      const item = findItemById(itemId);
+      if (!item || item.is_sample || !isAdmin()) return false;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('items').update(updates).eq('id', itemId);
+        if (error) {
+          showToast(`Update failed: ${error.message}`);
+          return false;
+        }
+        await loadMainItems();
         return true;
       }
+      const target = state.mainItems.find(i => i.id === itemId);
+      if (target) Object.assign(target, updates);
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state.mainItems));
+      renderAll();
+      return true;
+    }
+
+    async function deleteSingleItem(itemId) {
+      const item = findItemById(itemId);
+      if (!item || item.is_sample || !isAdmin()) return false;
+      if (!confirm(`Delete ${item.id} (${item.name})? This cannot be undone.`)) return false;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('items').delete().eq('id', itemId);
+        if (error) {
+          showToast(`Delete failed: ${error.message}`);
+          return false;
+        }
+        await loadMainItems();
+        showToast(`Deleted ${item.id}.`);
+        return true;
+      }
+      state.mainItems = state.mainItems.filter(i => i.id !== itemId);
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state.mainItems));
+      renderAll();
+      showToast(`Deleted ${item.id}.`);
+      return true;
     }
 
     async function updateItemClaim(item, claim_details) {
@@ -662,58 +743,17 @@
         }
         await loadMainItems();
         return true;
-      } else {
-        const target = state.mainItems.find(i => i.id === item.id);
-        if (target) {
-          target.status = 'Claimed';
-          target.claim_details = claim_details;
-        }
-        if (item.type === 'found') {
-          state.mainItems.forEach(lost => {
-            if (
-              lost.type === 'lost' &&
-              lost.srn.toUpperCase() === claim_details.claimer_srn &&
-              lost.status === 'Pending' &&
-              lost.category === item.category
-            ) {
-              lost.status = 'Claimed';
-              lost.claim_details = { ...claim_details, matched_found_id: item.id };
-            }
-          });
-        }
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(state.mainItems));
-        renderAll();
-        return true;
       }
+      const target = state.mainItems.find(i => i.id === item.id);
+      if (target) {
+        target.status = 'Claimed';
+        target.claim_details = claim_details;
+      }
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state.mainItems));
+      renderAll();
+      return true;
     }
 
-    async function clearAllMainItems() {
-      if (supabaseClient) {
-        if (!state.profile || state.profile.role !== 'admin') {
-          showToast('Only an authenticated admin can clear main records.');
-          return false;
-        }
-        const { error } = await supabaseClient
-          .from('items')
-          .delete()
-          .eq('is_sample', false);
-        if (error) {
-          showToast(`Delete blocked by RLS: ${error.message}`);
-          return false;
-        }
-        await loadMainItems();
-        return true;
-      } else {
-        state.mainItems = [];
-        localStorage.setItem(LOCAL_KEY, JSON.stringify([]));
-        renderAll();
-        return true;
-      }
-    }
-
-    // -------------------------------------------------------------------------
-    // AUTHENTICATION
-    // -------------------------------------------------------------------------
     async function initAuth() {
       const modePill = document.getElementById('mode-pill');
       if (supabaseClient) {
@@ -721,20 +761,21 @@
         modePill.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-[10px] font-semibold text-emerald-300';
 
         const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session) {
-          state.user = session.user;
-          await fetchUserProfile();
-        }
+        state.user = session ? session.user : null;
+        if (state.user) await fetchUserProfile();
+        updateAuthUI();
 
-        supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+        supabaseClient.auth.onAuthStateChange(async (event, session) => {
           state.user = session ? session.user : null;
           if (state.user) await fetchUserProfile();
           else state.profile = null;
           updateAuthUI();
-          await loadMainItems();
+          if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'INITIAL_SESSION') {
+            await loadMainItems();
+            if (isAdmin()) await loadAdminUsers();
+          }
         });
 
-        // Realtime subscription for multi-user updates
         supabaseClient
           .channel('campus-items-changes')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, () => {
@@ -749,13 +790,24 @@
     }
 
     async function fetchUserProfile() {
-      if (!supabaseClient || !state.user) return;
-      const { data } = await supabaseClient
+      if (!supabaseClient || !state.user) {
+        state.profile = null;
+        return;
+      }
+      const { data, error } = await supabaseClient
         .from('profiles')
         .select('*')
         .eq('id', state.user.id)
         .maybeSingle();
+
+      if (error) {
+        console.error('Profile fetch error:', error);
+        showToast(`Profile error: ${error.message}`);
+        state.profile = null;
+        return;
+      }
       state.profile = data || null;
+      if (!state.profile) showToast('Signed in, but no profiles row found for this account.');
       prefillFormsFromProfile();
     }
 
@@ -774,7 +826,7 @@
     function updateAuthUI() {
       const guest = document.getElementById('auth-guest-actions');
       const userBox = document.getElementById('auth-user-actions');
-      const clearBtn = document.getElementById('btn-clear-all');
+      const adminTab = document.getElementById('nav-admin-users-tab');
 
       if (state.user && state.profile) {
         guest.classList.add('hidden');
@@ -786,26 +838,18 @@
         badge.className = state.profile.role === 'admin'
           ? 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/40'
           : 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/20 text-blue-200 border border-blue-400/30';
-        if (state.profile.role === 'admin') clearBtn.classList.remove('hidden');
-        else clearBtn.classList.add('hidden');
-      } else if (!supabaseClient) {
-        guest.classList.remove('hidden');
-        userBox.classList.add('hidden');
-        clearBtn.classList.remove('hidden');
+        adminTab.classList.toggle('hidden', state.profile.role !== 'admin');
       } else {
         guest.classList.remove('hidden');
         userBox.classList.add('hidden');
-        clearBtn.classList.add('hidden');
+        adminTab.classList.add('hidden');
+        if (state.activeTab === 'admin-users') switchTab('dashboard');
       }
     }
 
     function openAuthModal(mode = 'login', notice = '') {
       state.authMode = mode;
       const signupFields = document.getElementById('auth-signup-fields');
-      const title = document.getElementById('auth-title');
-      const submitBtn = document.getElementById('auth-submit-btn');
-      const switchText = document.getElementById('auth-switch-text');
-      const switchBtn = document.getElementById('auth-switch-btn');
       const noticeEl = document.getElementById('auth-notice');
       document.getElementById('auth-error').classList.add('hidden');
 
@@ -813,30 +857,21 @@
         noticeEl.textContent = notice;
         noticeEl.classList.remove('hidden');
       } else if (!supabaseClient) {
-        noticeEl.textContent = 'Supabase keys are not configured yet. Set SUPABASE_URL & SUPABASE_ANON_KEY inside index.html to enable real multi-user login.';
+        noticeEl.textContent = 'Supabase keys are not configured yet.';
         noticeEl.classList.remove('hidden');
       } else {
         noticeEl.classList.add('hidden');
       }
 
-      if (mode === 'signup') {
-        signupFields.classList.remove('hidden');
-        document.getElementById('auth-name').required = true;
-        document.getElementById('auth-srn').required = true;
-        title.textContent = 'Create Student Account';
-        submitBtn.textContent = 'Sign Up';
-        switchText.textContent = 'Already have an account?';
-        switchBtn.textContent = 'Sign In';
-      } else {
-        signupFields.classList.add('hidden');
-        document.getElementById('auth-name').required = false;
-        document.getElementById('auth-srn').required = false;
-        title.textContent = 'Sign In';
-        submitBtn.textContent = 'Sign In';
-        switchText.textContent = "Don't have an account?";
-        switchBtn.textContent = 'Sign Up';
-      }
-      document.getElementById('forgot-password-wrapper').classList.toggle('hidden', mode === 'signup');
+      const isSignup = mode === 'signup';
+      signupFields.classList.toggle('hidden', !isSignup);
+      document.getElementById('auth-name').required = isSignup;
+      document.getElementById('auth-srn').required = isSignup;
+      document.getElementById('auth-title').textContent = isSignup ? 'Create Student Account' : 'Sign In';
+      document.getElementById('auth-submit-btn').textContent = isSignup ? 'Sign Up' : 'Sign In';
+      document.getElementById('auth-switch-text').textContent = isSignup ? 'Already have an account?' : "Don't have an account?";
+      document.getElementById('auth-switch-btn').textContent = isSignup ? 'Sign In' : 'Sign Up';
+      document.getElementById('forgot-password-wrapper').classList.toggle('hidden', isSignup);
       document.getElementById('auth-modal').classList.remove('hidden');
     }
 
@@ -848,11 +883,7 @@
       e.preventDefault();
       const errEl = document.getElementById('auth-error');
       errEl.classList.add('hidden');
-      if (!supabaseClient) {
-        errEl.textContent = 'Configure SUPABASE_URL and SUPABASE_ANON_KEY in index.html first.';
-        errEl.classList.remove('hidden');
-        return;
-      }
+      if (!supabaseClient) return;
 
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
@@ -865,17 +896,18 @@
           errEl.classList.remove('hidden');
           return;
         }
-        const { data, error } = await supabaseClient.auth.signUp({ email, password });
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: PORTAL_URL }
+        });
         if (error) {
           errEl.textContent = error.message;
           errEl.classList.remove('hidden');
           return;
         }
         if (data.user) {
-          const { error: profErr } = await supabaseClient.from('profiles').insert([
-            { id: data.user.id, srn, full_name, role: 'student' }
-          ]);
-          if (profErr) console.warn('Profile insert warning:', profErr.message);
+          await supabaseClient.from('profiles').insert([{ id: data.user.id, srn, full_name, role: 'student' }]);
         }
         closeModal('auth-modal');
         showToast('Account created! Check your email if verification is enabled.');
@@ -895,29 +927,19 @@
       const email = document.getElementById('auth-email').value.trim();
       const errEl = document.getElementById('auth-error');
       errEl.classList.add('hidden');
-
       if (!email) {
         errEl.textContent = 'Enter your email first.';
         errEl.classList.remove('hidden');
-        document.getElementById('auth-email').focus();
         return;
       }
-
-      if (!supabaseClient) {
-        errEl.textContent = 'Supabase is not configured.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
       const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-        redirectTo: 'https://s-ujwal.github.io/Smart-Campus-lost-and-found-/reset-password.html'
+        redirectTo: `${PORTAL_URL}reset-password.html`
       });
-
       if (error) {
         errEl.textContent = error.message;
         errEl.classList.remove('hidden');
       } else {
-        showToast('Password reset email sent. Check your inbox.');
+        showToast('Password reset email sent.');
       }
     }
 
@@ -925,77 +947,56 @@
       if (supabaseClient) await supabaseClient.auth.signOut();
       state.user = null;
       state.profile = null;
+      state.profiles = [];
       updateAuthUI();
       showToast('Signed out.');
     }
 
-    // -------------------------------------------------------------------------
-    // HELPERS & MATCHING
-    // -------------------------------------------------------------------------
     function formatDisplayDate(iso) {
       if (!iso || !iso.includes('-')) return iso;
       const parts = iso.split('-');
-      if (parts[0].length === 4) return `${parts[2]}-${parts[1]}-${parts[0]}`;
-      return iso;
+      return parts[0].length === 4 ? `${parts[2]}-${parts[1]}-${parts[0]}` : iso;
     }
-
     function parseDMY(dmy) {
       const [d, m, y] = (dmy || '').split('-').map(Number);
-      if (!d || !m || !y) return null;
-      return new Date(y, m - 1, d);
+      return (!d || !m || !y) ? null : new Date(y, m - 1, d);
     }
-
     function tokenize(text) {
-      return new Set(
-        (text || '').toLowerCase().match(/[a-z0-9]+/g)?.filter(t => t.length > 1 && !STOP_WORDS.has(t)) || []
-      );
+      return new Set((text || '').toLowerCase().match(/[a-z0-9]+/g)?.filter(t => t.length > 1 && !STOP_WORDS.has(t)) || []);
     }
-
     function computeMatchScore(lost, found) {
       let score = 0;
       const reasons = [];
       if (lost.category.toLowerCase() === found.category.toLowerCase()) { score += 35; reasons.push('same category'); }
       if (lost.location.trim().toLowerCase() === found.location.trim().toLowerCase()) { score += 25; reasons.push('same location'); }
-      const lt = tokenize(`${lost.name} ${lost.description}`);
-      const ft = tokenize(`${found.name} ${found.description}`);
-      const overlap = [...lt].filter(t => ft.has(t));
+      const overlap = [...tokenize(`${lost.name} ${lost.description}`)].filter(t => tokenize(`${found.name} ${found.description}`).has(t));
       if (overlap.length) { score += Math.min(40, overlap.length * 15); reasons.push(`keywords: ${overlap.join(', ')}`); }
-      const d1 = parseDMY(lost.item_date);
-      const d2 = parseDMY(found.item_date);
+      const d1 = parseDMY(lost.item_date), d2 = parseDMY(found.item_date);
       if (d1 && d2) {
-        const diff = Math.abs((d2 - d1) / (1000 * 60 * 60 * 24));
+        const diff = Math.abs((d2 - d1) / 86400000);
         if (diff === 0) { score += 10; reasons.push('same date'); }
         else if (diff <= 3) { score += 5; reasons.push(`within ${Math.round(diff)} days`); }
       }
       return { score: Math.min(100, score), reasons };
     }
-
     function nextId(type) {
       const prefix = type === 'lost' ? 'L' : 'F';
-      const nums = state.mainItems
-        .filter(i => i.type === type)
-        .map(i => parseInt(String(i.id).replace(/\D/g, ''), 10))
-        .filter(n => !isNaN(n));
+      const nums = state.mainItems.filter(i => i.type === type).map(i => parseInt(String(i.id).replace(/\D/g, ''), 10)).filter(n => !isNaN(n));
       return `${prefix}${(nums.length ? Math.max(...nums) : 100) + 1}`;
     }
-
     function getScopedItems(scope = state.dataScope) {
       if (scope === 'sample') return [...SAMPLE_ITEMS];
       if (scope === 'all') return [...state.mainItems, ...SAMPLE_ITEMS];
       return [...state.mainItems];
     }
-
     function setDataScope(scope) {
       state.dataScope = scope;
       document.getElementById('filter-source').value = scope;
       renderAll();
     }
-
     function toggleSampleVisibility() {
-      if (state.dataScope === 'main') setDataScope('all');
-      else setDataScope('main');
+      setDataScope(state.dataScope === 'main' ? 'all' : 'main');
     }
-
     function findItemById(id) {
       return [...state.mainItems, ...SAMPLE_ITEMS].find(i => i.id.toUpperCase() === String(id).toUpperCase()) || null;
     }
@@ -1005,36 +1006,40 @@
       if (status === 'Available') return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20">Available</span>';
       return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20">Pending</span>';
     }
-
     function typePill(type) {
       return type === 'lost'
         ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-100/80 text-amber-800">Lost</span>'
         : '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-100/80 text-emerald-800">Found</span>';
     }
-
     function sourcePill(isSample) {
       return isSample
         ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-100 text-purple-800">Sample</span>'
         : '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600">Main</span>';
     }
 
+    function adminItemActions(item) {
+      if (!isAdmin() || item.is_sample) return '';
+      return `
+        <button onclick="event.stopPropagation(); openEditModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">Edit</button>
+        <button onclick="event.stopPropagation(); deleteSingleItem('${item.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition">Delete</button>
+      `;
+    }
+
     function switchTab(tab) {
+      if (tab === 'admin-users' && !isAdmin()) return;
+      state.activeTab = tab;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tab}`).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(b => {
         const isMatch = b.dataset.tab === tab;
         const base = 'tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5';
-        b.className = isMatch
-          ? `${base} bg-white/15 text-white shadow-sm`
-          : `${base} text-slate-300 hover:text-white hover:bg-white/10`;
+        b.className = isMatch ? `${base} bg-white/15 text-white shadow-sm` : `${base} text-slate-300 hover:text-white hover:bg-white/10`;
       });
       renderAll();
+      if (tab === 'admin-users') loadAdminUsers();
     }
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     document.getElementById('found-returned-to').addEventListener('change', (e) => {
       const other = document.getElementById('found-returned-other');
       other.classList.toggle('hidden', e.target.value !== 'Other');
@@ -1046,45 +1051,61 @@
       if (!item) return;
       document.getElementById('modal-det-title').textContent = `${item.id} — ${item.name}`;
       document.getElementById('modal-det-sub').textContent = `${item.type.toUpperCase()} • ${item.is_sample ? 'SAMPLE PREVIEW' : 'MAIN RECORD'} • ${item.category}`;
-      const reporterLabel = item.type === 'lost' ? 'Reported By' : 'Found By';
       let html = `
         <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
           <div><p class="text-[11px] font-semibold uppercase text-slate-500">Status</p><div class="mt-1">${statusBadge(item.status)}</div></div>
           <div><p class="text-[11px] font-semibold uppercase text-slate-500">Date</p><p class="font-medium text-slate-800 mt-0.5">${item.item_date}</p></div>
           <div><p class="text-[11px] font-semibold uppercase text-slate-500">Location</p><p class="font-medium text-slate-800 mt-0.5">${item.location}</p></div>
-          <div><p class="text-[11px] font-semibold uppercase text-slate-500">${reporterLabel}</p><p class="font-medium text-slate-800 mt-0.5">${item.student_name} (${item.srn})</p></div>
+          <div><p class="text-[11px] font-semibold uppercase text-slate-500">${item.type === 'lost' ? 'Reported By' : 'Found By'}</p><p class="font-medium text-slate-800 mt-0.5">${item.student_name} (${item.srn})</p></div>
         </div>
       `;
       if (item.type === 'found' && item.returned_to) {
-        html += `
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
-            <p class="text-[11px] font-bold text-emerald-800 uppercase tracking-wide">Returned To / Drop-off Location</p>
-            <p class="font-semibold text-emerald-900 mt-0.5">${item.returned_to}</p>
-          </div>
-        `;
+        html += `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5"><p class="text-[11px] font-bold text-emerald-800 uppercase tracking-wide">Returned To / Drop-off Location</p><p class="font-semibold text-emerald-900 mt-0.5">${item.returned_to}</p></div>`;
       }
       html += `<div><p class="text-[11px] text-slate-500 uppercase font-bold tracking-wide">Description</p><p class="mt-1 text-slate-700 leading-relaxed">${item.description}</p></div>`;
       if (item.claim_details) {
-        html += `
-          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 space-y-1 text-slate-700">
-            <p class="text-[11px] font-bold text-blue-800 uppercase tracking-wide">Claim Verification</p>
-            <p><strong>Claimed By:</strong> ${item.claim_details.claimer_name} (${item.claim_details.claimer_srn})</p>
-            <p><strong>Claimed On:</strong> ${item.claim_details.claimed_at}</p>
-            ${item.claim_details.returned_to ? `<p><strong>Returned / Handed Over At:</strong> ${item.claim_details.returned_to}</p>` : ''}
-            <p><strong>Proof:</strong> ${item.claim_details.proof}</p>
-          </div>
-        `;
+        html += `<div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 space-y-1 text-slate-700"><p class="text-[11px] font-bold text-blue-800 uppercase tracking-wide">Claim Verification</p><p><strong>Claimed By:</strong> ${item.claim_details.claimer_name} (${item.claim_details.claimer_srn})</p><p><strong>Claimed On:</strong> ${item.claim_details.claimed_at}</p><p><strong>Proof:</strong> ${item.claim_details.proof}</p></div>`;
       }
       document.getElementById('modal-det-body').innerHTML = html;
       const claimBtn = document.getElementById('modal-det-claim-btn');
-      if (item.status === 'Claimed' || item.is_sample) {
-        claimBtn.classList.add('hidden');
-      } else {
+      if (item.status === 'Claimed' || item.is_sample) claimBtn.classList.add('hidden');
+      else {
         claimBtn.classList.remove('hidden');
         claimBtn.onclick = () => { closeModal('details-modal'); openClaimModal(item.id); };
       }
       document.getElementById('details-modal').classList.remove('hidden');
     }
+
+    function openEditModal(id) {
+      const item = findItemById(id);
+      if (!item || item.is_sample || !isAdmin()) return;
+      document.getElementById('edit-item-id').value = item.id;
+      document.getElementById('edit-item-id-label').textContent = `${item.id} • ${item.type.toUpperCase()}`;
+      document.getElementById('edit-name').value = item.name;
+      document.getElementById('edit-category').value = item.category;
+      document.getElementById('edit-location').value = item.location;
+      document.getElementById('edit-status').value = item.status;
+      document.getElementById('edit-returned-to').value = item.returned_to || '';
+      document.getElementById('edit-desc').value = item.description;
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('form-edit-item').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('edit-item-id').value;
+      const ok = await updateItemFields(id, {
+        name: document.getElementById('edit-name').value.trim(),
+        category: document.getElementById('edit-category').value,
+        location: document.getElementById('edit-location').value.trim(),
+        status: document.getElementById('edit-status').value,
+        returned_to: document.getElementById('edit-returned-to').value.trim() || null,
+        description: document.getElementById('edit-desc').value.trim(),
+      });
+      if (ok) {
+        closeModal('edit-modal');
+        showToast(`Updated ${id}.`);
+      }
+    });
 
     function openClaimModal(id) {
       const item = findItemById(id);
@@ -1099,25 +1120,6 @@
       document.getElementById('claim-modal').classList.remove('hidden');
     }
 
-    function openClearModal() {
-      document.getElementById('clear-confirm-input').value = '';
-      document.getElementById('clear-confirm-err').classList.add('hidden');
-      document.getElementById('clear-modal').classList.remove('hidden');
-    }
-
-    async function confirmClearMainData() {
-      const val = document.getElementById('clear-confirm-input').value.trim();
-      if (val !== 'CONFIRM CLEAR') {
-        document.getElementById('clear-confirm-err').classList.remove('hidden');
-        return;
-      }
-      const ok = await clearAllMainItems();
-      if (ok) {
-        closeModal('clear-modal');
-        showToast('All main records cleared.');
-      }
-    }
-
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
     }
@@ -1125,63 +1127,43 @@
     document.getElementById('form-lost').addEventListener('submit', async (e) => {
       e.preventDefault();
       const srn = document.getElementById('lost-srn').value.trim().toUpperCase();
-      if (!SRN_REGEX.test(srn)) {
-        document.getElementById('lost-srn-err').classList.remove('hidden');
-        return;
-      }
+      if (!SRN_REGEX.test(srn)) { document.getElementById('lost-srn-err').classList.remove('hidden'); return; }
       document.getElementById('lost-srn-err').classList.add('hidden');
       const item = {
-        id: nextId('lost'),
-        type: 'lost',
-        student_name: document.getElementById('lost-student').value.trim(),
-        srn,
+        id: nextId('lost'), type: 'lost',
+        student_name: document.getElementById('lost-student').value.trim(), srn,
         name: document.getElementById('lost-name').value.trim(),
         category: document.getElementById('lost-category').value,
         location: document.getElementById('lost-location').value.trim(),
-        returned_to: null,
-        item_date: formatDisplayDate(document.getElementById('lost-date').value),
-        description: document.getElementById('lost-desc').value.trim(),
-        status: 'Pending',
-        claim_details: null
+        returned_to: null, item_date: formatDisplayDate(document.getElementById('lost-date').value),
+        description: document.getElementById('lost-desc').value.trim(), status: 'Pending', claim_details: null
       };
       if (await saveNewItem(item)) {
-        e.target.reset();
-        prefillFormsFromProfile();
-        showToast(`Lost item reported! ID: ${item.id}`);
-        switchTab('dashboard');
+        e.target.reset(); prefillFormsFromProfile();
+        showToast(`Lost item reported! ID: ${item.id}`); switchTab('dashboard');
       }
     });
 
     document.getElementById('form-found').addEventListener('submit', async (e) => {
       e.preventDefault();
       const srn = document.getElementById('found-srn').value.trim().toUpperCase();
-      if (!SRN_REGEX.test(srn)) {
-        document.getElementById('found-srn-err').classList.remove('hidden');
-        return;
-      }
+      if (!SRN_REGEX.test(srn)) { document.getElementById('found-srn-err').classList.remove('hidden'); return; }
       document.getElementById('found-srn-err').classList.add('hidden');
       const retSelect = document.getElementById('found-returned-to').value;
       const returned_to = retSelect === 'Other' ? document.getElementById('found-returned-other').value.trim() : retSelect;
       const item = {
-        id: nextId('found'),
-        type: 'found',
-        student_name: document.getElementById('found-student').value.trim(),
-        srn,
+        id: nextId('found'), type: 'found',
+        student_name: document.getElementById('found-student').value.trim(), srn,
         name: document.getElementById('found-name').value.trim(),
         category: document.getElementById('found-category').value,
         location: document.getElementById('found-location').value.trim(),
-        returned_to,
-        item_date: formatDisplayDate(document.getElementById('found-date').value),
-        description: document.getElementById('found-desc').value.trim(),
-        status: 'Available',
-        claim_details: null
+        returned_to, item_date: formatDisplayDate(document.getElementById('found-date').value),
+        description: document.getElementById('found-desc').value.trim(), status: 'Available', claim_details: null
       };
       if (await saveNewItem(item)) {
-        e.target.reset();
-        prefillFormsFromProfile();
+        e.target.reset(); prefillFormsFromProfile();
         document.getElementById('found-returned-other').classList.add('hidden');
-        showToast(`Found item reported! ID: ${item.id}`);
-        switchTab('dashboard');
+        showToast(`Found item reported! ID: ${item.id}`); switchTab('dashboard');
       }
     });
 
@@ -1189,31 +1171,23 @@
       e.preventDefault();
       const id = document.getElementById('claim-item-id').value;
       const claimer_srn = document.getElementById('claim-srn').value.trim().toUpperCase();
-      if (!SRN_REGEX.test(claimer_srn)) {
-        document.getElementById('claim-srn-err').classList.remove('hidden');
-        return;
-      }
+      if (!SRN_REGEX.test(claimer_srn)) { document.getElementById('claim-srn-err').classList.remove('hidden'); return; }
       const item = findItemById(id);
       if (!item) return;
       const claim_details = {
-        claimer_name: document.getElementById('claim-name').value.trim(),
-        claimer_srn,
+        claimer_name: document.getElementById('claim-name').value.trim(), claimer_srn,
         returned_to: document.getElementById('claim-returned-to').value.trim(),
-        proof: document.getElementById('claim-proof').value.trim(),
-        claimed_at: new Date().toLocaleString()
+        proof: document.getElementById('claim-proof').value.trim(), claimed_at: new Date().toLocaleString()
       };
       if (await updateItemClaim(item, claim_details)) {
-        closeModal('claim-modal');
-        showToast(`${item.id} marked as Claimed!`);
+        closeModal('claim-modal'); showToast(`${item.id} marked as Claimed!`);
       }
     });
 
     function getMatchPairs(items) {
-      const lostList = items.filter(i => i.type === 'lost');
-      const foundList = items.filter(i => i.type === 'found');
       const pairs = [];
-      lostList.forEach(lost => {
-        foundList.forEach(found => {
+      items.filter(i => i.type === 'lost').forEach(lost => {
+        items.filter(i => i.type === 'found').forEach(found => {
           const { score, reasons } = computeMatchScore(lost, found);
           if (score >= 35) pairs.push({ score, lost, found, reasons });
         });
@@ -1222,47 +1196,33 @@
     }
 
     function emptyRow(colspan, message) {
-      return `
-        <tr>
-          <td colspan="${colspan}" class="px-6 py-10 text-center">
-            <p class="text-sm font-semibold text-slate-600">${message}</p>
-            <p class="text-xs text-slate-400 mt-1">Toggle <strong>All</strong> or <strong>Show Sample Preview</strong> to inspect demo records without affecting Main data.</p>
-          </td>
-        </tr>
-      `;
+      return `<tr><td colspan="${colspan}" class="px-6 py-10 text-center"><p class="text-sm font-semibold text-slate-600">${message}</p><p class="text-xs text-slate-400 mt-1">Toggle <strong>All</strong> or <strong>Show Sample Preview</strong> to inspect demo records without affecting Main data.</p></td></tr>`;
     }
 
     function renderAll() {
-      // Update scope toggle buttons
       document.querySelectorAll('.scope-btn').forEach(btn => {
         const active = btn.dataset.scope === state.dataScope;
         btn.className = active
           ? 'scope-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#0b1f3a] shadow-sm transition'
           : 'scope-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition';
       });
-      document.getElementById('btn-toggle-samples').textContent =
-        state.dataScope === 'main' ? 'Show Sample Preview' : 'Hide Sample Preview';
+      document.getElementById('btn-toggle-samples').textContent = state.dataScope === 'main' ? 'Show Sample Preview' : 'Hide Sample Preview';
 
       const scopedItems = getScopedItems();
       const lostItems = scopedItems.filter(i => i.type === 'lost');
       const foundItems = scopedItems.filter(i => i.type === 'found');
-      const claimedCount = scopedItems.filter(i => i.status === 'Claimed').length;
       const pairs = getMatchPairs(scopedItems);
 
       document.getElementById('stat-lost').textContent = lostItems.length;
       document.getElementById('stat-lost-sub').textContent = `${lostItems.filter(i => i.status === 'Pending').length} pending`;
       document.getElementById('stat-found').textContent = foundItems.length;
       document.getElementById('stat-found-sub').textContent = `${foundItems.filter(i => i.status === 'Available').length} available`;
-      document.getElementById('stat-claimed').textContent = claimedCount;
+      document.getElementById('stat-claimed').textContent = scopedItems.filter(i => i.status === 'Claimed').length;
       document.getElementById('stat-matches').textContent = pairs.length;
 
       const badge = document.getElementById('nav-match-badge');
-      if (pairs.length > 0) {
-        badge.textContent = pairs.length;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
+      badge.textContent = pairs.length;
+      badge.classList.toggle('hidden', pairs.length === 0);
 
       document.getElementById('recent-tbody').innerHTML = scopedItems.slice(0, 8).map(item => `
         <tr onclick="openDetailsModal('${item.id}')" class="hover:bg-slate-50/90 cursor-pointer transition">
@@ -1274,6 +1234,7 @@
           <td class="px-4 py-3.5">${statusBadge(item.status)}</td>
           <td class="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
             <button onclick="event.stopPropagation(); openDetailsModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Details</button>
+            ${adminItemActions(item)}
             ${item.status !== 'Claimed' && !item.is_sample ? `<button onclick="event.stopPropagation(); openClaimModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Claim</button>` : ''}
           </td>
         </tr>
@@ -1289,18 +1250,12 @@
           </div>
           <div class="grid sm:grid-cols-2 gap-3.5">
             <div onclick="openDetailsModal('${p.lost.id}')" class="p-4 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-50 cursor-pointer transition">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Lost &bull; ${p.lost.id}</span>
-                ${sourcePill(p.lost.is_sample)}
-              </div>
+              <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Lost &bull; ${p.lost.id}</span>${sourcePill(p.lost.is_sample)}</div>
               <p class="font-bold text-[#0b1f3a] mt-1.5">${p.lost.name}</p>
               <p class="text-xs text-slate-600 mt-1">${p.lost.location} &bull; ${p.lost.item_date}</p>
             </div>
             <div onclick="openDetailsModal('${p.found.id}')" class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 cursor-pointer transition">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Found &bull; ${p.found.id}</span>
-                ${sourcePill(p.found.is_sample)}
-              </div>
+              <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Found &bull; ${p.found.id}</span>${sourcePill(p.found.is_sample)}</div>
               <p class="font-bold text-[#0b1f3a] mt-1.5">${p.found.name}</p>
               <p class="text-xs text-slate-600 mt-1">${p.found.location} &bull; ${p.found.returned_to || 'N/A'}</p>
             </div>
@@ -1319,10 +1274,7 @@
       if (typeFilter !== 'all') items = items.filter(i => i.type === typeFilter);
       if (statusFilter !== 'all') items = items.filter(i => i.status === statusFilter);
       if (q) {
-        items = items.filter(i =>
-          [i.id, i.name, i.category, i.location, i.returned_to || '', i.description, i.status, i.is_sample ? 'sample' : 'main']
-            .some(v => String(v).toLowerCase().includes(q))
-        );
+        items = items.filter(i => [i.id, i.name, i.category, i.location, i.returned_to || '', i.description, i.status, i.srn || '', i.student_name || ''].some(v => String(v).toLowerCase().includes(q)));
       }
 
       document.getElementById('browse-tbody').innerHTML = items.map(item => `
@@ -1339,10 +1291,63 @@
           <td class="px-4 py-3.5">${statusBadge(item.status)}</td>
           <td class="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
             <button onclick="event.stopPropagation(); openDetailsModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Details</button>
+            ${adminItemActions(item)}
             ${item.status !== 'Claimed' && !item.is_sample ? `<button onclick="event.stopPropagation(); openClaimModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Claim</button>` : ''}
           </td>
         </tr>
       `).join('') || emptyRow(8, 'No matching items found.');
+    }
+
+    function renderAdminUsers() {
+      const container = document.getElementById('admin-users-container');
+      if (!isAdmin()) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const itemsByOwner = new Map();
+      state.mainItems.forEach(item => {
+        const key = item.owner_id || item.srn;
+        if (!itemsByOwner.has(key)) itemsByOwner.set(key, []);
+        itemsByOwner.get(key).push(item);
+      });
+
+      container.innerHTML = state.profiles.map(u => {
+        const owned = itemsByOwner.get(u.id) || state.mainItems.filter(i => i.srn === u.srn);
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-[#0b1f3a]">${u.full_name} <span class="font-mono text-xs text-slate-500 ml-1">${u.srn}</span></h3>
+                <p class="text-[11px] font-mono text-slate-400">${u.id}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${owned.length} item${owned.length === 1 ? '' : 's'}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${u.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-700'}">${u.role}</span>
+              </div>
+            </div>
+            ${owned.length ? `
+              <div class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
+                ${owned.map(item => `
+                  <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs hover:bg-slate-50">
+                    <div class="flex items-center gap-2">
+                      ${typePill(item.type)}
+                      <span class="font-mono text-slate-500">${item.id}</span>
+                      <span class="font-semibold text-[#0b1f3a]">${item.name}</span>
+                      <span class="text-slate-500">&bull; ${item.location}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      ${statusBadge(item.status)}
+                      <button onclick="openEditModal('${item.id}')" class="px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium">Edit</button>
+                      <button onclick="deleteSingleItem('${item.id}')" class="px-2 py-0.5 rounded bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-medium">Delete</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : '<p class="text-xs text-slate-400">No main items reported by this user.</p>'}
+          </div>
+        `;
+      }).join('') || '<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200/80">No user profiles found.</div>';
     }
 
     document.getElementById('filter-source').addEventListener('change', (e) => setDataScope(e.target.value));
@@ -1351,6 +1356,7 @@
       document.getElementById(id).addEventListener('change', renderBrowse);
     });
 
+    switchTab('dashboard');
     initAuth();
   </script>
 </body>
