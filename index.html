@@ -440,6 +440,11 @@
         <div>
           <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Password *</label>
           <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 outline-none focus:ring-2 focus:ring-blue-500" />
+          <div id="forgot-password-wrapper" class="text-right mt-1">
+            <button type="button" onclick="forgotPassword()" class="text-xs text-blue-600 hover:underline">
+              Forgot password?
+            </button>
+          </div>
         </div>
         <p id="auth-error" class="text-xs text-red-600 hidden"></p>
         <button type="submit" id="auth-submit-btn" class="w-full bg-[#0b1f3a] hover:bg-[#173866] text-white font-semibold py-2.5 rounded-xl transition shadow-sm">
@@ -831,6 +836,7 @@
         switchText.textContent = "Don't have an account?";
         switchBtn.textContent = 'Sign Up';
       }
+      document.getElementById('forgot-password-wrapper').classList.toggle('hidden', mode === 'signup');
       document.getElementById('auth-modal').classList.remove('hidden');
     }
 
@@ -884,6 +890,36 @@
         showToast('Signed in successfully.');
       }
     });
+
+    async function forgotPassword() {
+      const email = document.getElementById('auth-email').value.trim();
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+
+      if (!email) {
+        errEl.textContent = 'Enter your email first.';
+        errEl.classList.remove('hidden');
+        document.getElementById('auth-email').focus();
+        return;
+      }
+
+      if (!supabaseClient) {
+        errEl.textContent = 'Supabase is not configured.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: 'https://s-ujwal.github.io/Smart-Campus-lost-and-found-/reset-password.html'
+      });
+
+      if (error) {
+        errEl.textContent = error.message;
+        errEl.classList.remove('hidden');
+      } else {
+        showToast('Password reset email sent. Check your inbox.');
+      }
+    }
 
     async function handleSignOut() {
       if (supabaseClient) await supabaseClient.auth.signOut();
